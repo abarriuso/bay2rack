@@ -453,3 +453,44 @@ test('the kit downloads with every piece', async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/^bay2rack-kit-4bay\.zip$/);
   await expect(page.locator('#status')).toHaveText(/Kit ready: \d+ files/);
 });
+
+test('the button panel can go without LEDs', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#bays=4&rack_modules=uswflex,buttons');
+  await rendered(page);
+  const step = page.locator('#steps [data-key="buttons"]');
+  await expect(step).toContainText('LED style');
+  await step.locator('label.toggle', { hasText: 'Power and disk LEDs' }).click();
+  await expect(page).toHaveURL(/btn_led=false/);
+  // no LEDs: nothing about them left to choose
+  await expect(step).not.toContainText('LED style');
+  await expect(step).toContainText('no LED holes');
+  await rendered(page);
+  expect(errors).toEqual([]);
+});
+
+test('perforated covers for the floppy bays go in the view, the pieces and the kit', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#bays=4');
+  await rendered(page);
+  const bar = page.locator('#kitBar');
+  const pieces = async () => Number((await bar.textContent()).match(/\d+/)[0]);
+  const before = await pieces();
+  const step = page.locator('#steps [data-key="floppy"]');
+  await step.locator('summary').click();
+  await step.locator('.seg-btn', { hasText: /^2$/ }).click();
+  await expect(page).toHaveURL(/floppy_covers=2/);
+  await expect(step.locator('summary')).toContainText('2 covers');
+  // (no vented panel in this build: the covers' pattern is chosen here)
+  await expect(step.locator('.seg-btn', { hasText: 'Honeycomb' })).toBeVisible();
+  await expect.poll(pieces).toBe(before + 2);
+  await rendered(page);
+  // the piece view has it, laid out to print
+  await page.getByRole('button', { name: 'Piece by piece' }).click();
+  const pick = page.locator('select.piece-select');
+  const cover = await pick.locator('option', { hasText: 'Floppy bay cover' }).getAttribute('value');
+  await pick.selectOption(cover);
+  await rendered(page);
+  await expect(pick.locator('option:checked')).toHaveText(/Floppy bay cover × 2/);
+  expect(errors).toEqual([]);
+});

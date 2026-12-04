@@ -38,6 +38,7 @@ export function pieceLabel(f, v) {
   if (p.part === 'pci_bracket') return t('piece_pci_' + p.pci_kind);
   if (p.part === 'button_cap') return `${t('piece_button')} · ${t('cap_' + p.btn_cap)}${qty}`;
   if (p.part === 'button_carrier') return `${t('piece_carrier')}${qty}`;
+  if (p.part === 'floppy_cover') return `${t('piece_floppy')}${qty}`;
   if (p.part === 'keystone_cover') return `${t('piece_cover')} · ${t('cover_' + p.cover_type)}${qty}`;
   if (p.part.startsWith('test_')) return `${t('piece_test')} · ${t(p.part)}`;
   return f.name;

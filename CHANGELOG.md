@@ -5,6 +5,14 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- Button panel without LEDs: `btn_led = false` (a switch in the Button panel step) leaves out the LED holes, their
+  holder tubes, the halo and the LED lines of the bill of materials, for every button type; a lone power key moves
+  to the middle. Footprint, rack holes and key cut-outs stay as they were.
+- Floppy bay cover (`part = floppy_cover`, `src/lib/floppy.scad`): a perforated face for the narrow 3.5in bay, with
+  the vented panel's pattern (`vent_style`), screwed through the case's side holes like the adapter (bay screws and
+  inserts in two side rails). Sizes from SFF-8301 (101.6 x 25.4 mm, holes 28.5 mm in and 6.35 mm up), all in
+  parameters (`fdc_*`) to measure. The web has a new step for it (how many covers, 0 to 4): the cover sits in the
+  case's floppy bay in the 3D view and goes in the kit as `floppy-cover.stl`. Prints face down, no supports.
 - Web, headers: the Content-Security-Policy lets Cloudflare's Web Analytics in (its script from
   static.cloudflareinsights.com, its reports to cloudflareinsights.com): Pages writes it into every page, and the
   policy had blocked it - no visits counted, an error in the console of each.

@@ -202,11 +202,12 @@ led_flange = led_d + 0.9;
 halo_gap = 2.6;                                     // key cut-out to the light ring
 halo_w = 1.2;
 
-// [keys [[x, z, kind]], leds [[x, z, kind]]] in a w x h zone
+// [keys [[x, z, kind]], leds [[x, z, kind]]] in a w x h zone (no LEDs, btn_led off: a lone power key sits in the middle)
 function btn_layout(w, h) =
     let(zc = h / 2 + 3, two = btn_count >= 2)
-    [two ? [[-36, zc, "power"], [36, zc, "reset"]] : [[-16, zc, "power"]],
-     led_style == "halo" ? (two ? [[-36, zc, "power"], [36, zc, "hdd"]] : [[-16, zc, "power"]])
+    [two ? [[-36, zc, "power"], [36, zc, "reset"]] : [[btn_led ? -16 : 0, zc, "power"]],
+     !btn_led ? []
+   : led_style == "halo" ? (two ? [[-36, zc, "power"], [36, zc, "hdd"]] : [[-16, zc, "power"]])
                          : (two ? [[-12, zc, "power"], [12, zc, "hdd"]] : [[8, zc, "power"], [26, zc, "hdd"]])];
 
 module icon2d(kind, s) {
@@ -240,17 +241,17 @@ function rt_left(h) = min([for (k = rt_keys(h)) k[0] - k[3] / 2]) - 2.4;       /
 rt_post_d = 8.2;                                     // carrier posts: 2 mm of wall round the M3 insert
 function rt_posts(h) = [[rt_left(h) - 4.7, h / 2 + rt_zc], [37 + 12 + 2.4 + 4.7, h / 2 + rt_zc]];   // carrier screws
 function rt_leds(h) = let(n = btn_turbo ? 3 : 2, x1 = rt_posts(h)[0][0] - 3.5 - 7.5, zc = h / 2 + rt_zc)
-    [for (i = [0 : n - 1]) [x1 - (n - 1 - i) * 12, zc + 1, btn_turbo ? ["power", "turbo", "hdd"][i] : ["power", "hdd"][i]]];
+    !btn_led ? [] : [for (i = [0 : n - 1]) [x1 - (n - 1 - i) * 12, zc + 1, btn_turbo ? ["power", "turbo", "hdd"][i] : ["power", "hdd"][i]]];
 function btn_keys(w, h) =
     btn_type == "retro" ? rt_keys(h)
-  : btn_type == "metal" ? let(zc = h / 2 + 2) (btn_count >= 2 ? [[-30, zc, "power"], [30, zc, "reset"]] : [[-16, zc, "power"]])
+  : btn_type == "metal" ? let(zc = h / 2 + 2) (btn_count >= 2 ? [[-30, zc, "power"], [30, zc, "reset"]] : [[btn_led ? -16 : 0, zc, "power"]])
   : btn_layout(w, h)[0];
 function btn_leds(w, h) =
     btn_type == "retro" ? rt_leds(h)
-  : btn_type == "metal" ? [[btn_count >= 2 ? 0 : 16, h / 2 + 2, "hdd"]]
+  : btn_type == "metal" ? (btn_led ? [[btn_count >= 2 ? 0 : 16, h / 2 + 2, "hdd"]] : [])
   : [for (k = btn_layout(w, h)[1]) [k[0], led_style == "halo" ? k[1] - mx_cut / 2 - halo_gap - halo_w / 2 : k[1], k[2]]];
-// the halo needs a keyboard switch; the other buttons take a plain LED ring instead
-btn_led_style = btn_type != "mx" && led_style == "halo" ? "ring" : led_style;
+// the halo needs a keyboard switch; the other buttons take a plain LED ring instead. none: no LEDs at all (btn_led off)
+btn_led_style = !btn_led ? "none" : btn_type != "mx" && led_style == "halo" ? "ring" : led_style;
 
 // the room a button panel needs, w x h
 function btn_need() = btn_type == "retro" ? [118, 30] : btn_type == "metal" ? [btn_count >= 2 ? 90 : 60, btn_metal_d + 12]
@@ -302,7 +303,7 @@ module buttons_cut(w, h, t) {
             xz_extrude(-t - eps, t + 2 * eps) translate([k[0], k[1]]) square(mx_cut, center = true);
             if (t > mx_plate_t + 0.1)
                 xz_extrude(-t + mx_plate_t, t - mx_plate_t + 2 * eps) translate([k[0], k[1]]) square(mx_cut + 1.6, center = true);
-            if (led_style == "halo") {   // light ring with four corner bridges
+            if (btn_led_style == "halo") {   // light ring with four corner bridges
                 xz_extrude(-t - eps, t + 2 * eps) translate([k[0], k[1]]) difference() {
                     square(mx_cut + 2 * (halo_gap + halo_w), center = true);
                     square(mx_cut + 2 * halo_gap, center = true);
@@ -325,7 +326,7 @@ module btn_legends2d(w, h) {
         for (k = btn_leds(w, h)) translate([k[0], k[1] - led_d / 2 - 5.5]) legend2d(upper(k[2]), 2.1);   // named, not drawn (12 mm apart: no bigger)
     } else {
         for (k = btn_keys(w, h))
-            translate([k[0], k[1] - (btn_type == "metal" ? btn_metal_d / 2 + 5.5 : mx_cut / 2 + (led_style == "halo" ? 7.5 : 5.2))])
+            translate([k[0], k[1] - (btn_type == "metal" ? btn_metal_d / 2 + 5.5 : mx_cut / 2 + (btn_led_style == "halo" ? 7.5 : 5.2))])
                 icon2d(k[2], 4.6);
         if (btn_led_style == "ring") for (k = btn_leds(w, h))
             translate([k[0], k[1] - led_d / 2 - 6]) icon2d(k[2] == "hdd" ? "hdd" : "power", 4.2);
@@ -357,7 +358,8 @@ module retro_cut(w, h, t) {
     // pinstripes like the beige cases: two across the top, and a block on the left where there is room
     for (z = [h - 3.6, h - 6]) if (z > zc + 9)
         xz_extrude(-t - eps, 0.5 + eps) translate([0, z]) rslot2d(w - 8, 1);
-    x1 = min([for (k = rt_leds(h)) k[0]]) - 9;
+    // (no LEDs: the block runs up to the left carrier post)
+    x1 = btn_led ? min([for (k = rt_leds(h)) k[0]]) - 9 : rt_posts(h)[0][0] - 8;
     if (x1 > -w / 2 + 14) for (i = [0 : 3])
         xz_extrude(-t - eps, 0.6 + eps) translate([(-w / 2 + 5 + x1) / 2, zc + 6 - i * 4]) rslot2d(x1 - (-w / 2 + 5), 1.2);
 }

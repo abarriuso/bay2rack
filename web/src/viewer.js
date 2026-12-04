@@ -627,6 +627,7 @@ export class Viewer {
       } else if (what === 'unit' && p.units?.[i]) out.push(p.units[i][1]);
       else if (what === 'zones') out.push(...(p.zones ?? []));
       else if (what === 'zone' && p.zones?.[i]) out.push(p.zones[i]);
+      else if (what === 'floppy' && p.floppy?.length) out.push(p.floppy);         // the floppy bay's cover
     }
     return out;
   }

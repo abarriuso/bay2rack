@@ -17,7 +17,7 @@
 
 /* [Part to render] */
 // What to render. "assembly" is a preview only, do not print it.
-part = "assembly"; // [assembly:Assembly preview, adapter:Adapter - frame + sleeve, filler:Spare-zone filler panel, filler_2:Second filler - split mode, rack_panel:Standalone rack panel, rack_module:Rack module - one U of the rack contents, rack_module_lid:Lid of a NanoKVM bay module, rack_module_bay:NanoKVM mountain apart - nkvm:side with nkvm_split, button_cap:Retro button cap (btn_cap), button_carrier:Retro button switch carrier, filler_labels:Multicolour letters of the filler, rack_module_labels:Multicolour letters of a rack module, rack_panel_labels:Multicolour letters of the rack panel, keystone_cover:Keystone cover - plain or cable pass-through, pci_bracket:Rear PCI-slot bracket - cable or power pass-through, test_rack:Test - rack hole spacing bar, test_bay:Test - bay screw corner, test_keystone:Test - keystone coupon, test_button:Test - one button of the button panel]
+part = "assembly"; // [assembly:Assembly preview, adapter:Adapter - frame + sleeve, filler:Spare-zone filler panel, filler_2:Second filler - split mode, rack_panel:Standalone rack panel, rack_module:Rack module - one U of the rack contents, rack_module_lid:Lid of a NanoKVM bay module, rack_module_bay:NanoKVM mountain apart - nkvm:side with nkvm_split, button_cap:Retro button cap (btn_cap), button_carrier:Retro button switch carrier, filler_labels:Multicolour letters of the filler, rack_module_labels:Multicolour letters of a rack module, rack_panel_labels:Multicolour letters of the rack panel, keystone_cover:Keystone cover - plain or cable pass-through, pci_bracket:Rear PCI-slot bracket - cable or power pass-through, test_rack:Test - rack hole spacing bar, test_bay:Test - bay screw corner, test_keystone:Test - keystone coupon, test_button:Test - one button of the button panel, floppy_cover:Perforated cover for a 3.5in floppy bay]
 // Lay printable parts front-face down on the bed
 print_orientation = true;
 
@@ -237,12 +237,27 @@ btn_cap = "power"; // [power:Power, reset:Reset, turbo:Turbo]
 // MX switch cut-out (14 mm standard; tight or loose switches: a print fit)
 mx_cut = 14.0; // [13.5:0.05:14.5]
 mx_plate_t = 1.5; // [1.2:0.1:2]
-// Power and disk-activity LEDs
+// Power and disk-activity LEDs: off = just the buttons, no LED holes, tubes or LED wiring
+btn_led = true;
+// LED size
 led_d = 3; // [3:3 mm, 5:5 mm]
 // halo = light ring around each key. ring = countersunk hole with an engraved ring and the LED dome sticking out. glow = hidden: the light shines through a thin skin and the engraved icon lights up
 led_style = "ring"; // [ring:Countersunk ring - the LED dome sticks out, halo:Halo ring of light around each key, glow:Hidden glow - the icon lights up through a thin skin]
 // How far the LED dome sticks out of the front (ring style)
 led_protrude = 1.5; // [0:0.1:4]
+
+/* [Floppy bay cover] */
+// Perforated covers for the narrow 3.5in floppy bays (part = floppy_cover), screwed through the case's side holes like
+// the adapter. How many go in the kit (0 = none); the preview puts one in the floppy bay under the 5.25in ones
+floppy_covers = 0; // [0:1:4]
+// 3.5in bay: width and height of a floppy drive (SFF-8301: 101.6 x 25.4 - measure yours)
+fdc_w = 101.6; // [90:0.05:110]
+fdc_h = 25.4; // [20:0.05:45]
+// How far a floppy drive's face sits in front of its metal chassis = how deep the case front is around the floppy opening (measure yours)
+fdc_depth = 6; // [2:0.5:20]
+// The case's side holes for a 3.5in drive: from the case front plane, and above the bay bottom (SFF-8301: 28.5 and 6.35 - measure yours)
+fdc_hole_y = 28.5; // [8:0.05:80]
+fdc_hole_z = 6.35; // [3:0.05:20]
 
 /* [Rack contents] */
 // What goes in the rack, top first (assembly preview and kit): ms105g, kvm, pi, piblade (2U), nkvm, uswflex, ux, dev1, dev2, patch, fan40, fan60 (2U), fan80 (2U), fan92 (3U), fan120 (3U), buttons, vent, blank, cable, label. kvm and pi trays name their boxes after a colon, joined with +: kvm:jet+nano, kvm:nano+nano, pi:pi5, pi:pi4+pi4, piblade:pi5+pi5+pi5, nkvm:side, nkvm:ks
@@ -371,6 +386,7 @@ include <lib/util.scad>
 include <lib/fills.scad>
 include <lib/adapter.scad>
 include <lib/panels.scad>
+include <lib/floppy.scad>
 include <lib/preview.scad>
 
 // ---------------------------------------------------------------------
@@ -437,3 +453,4 @@ else if (part == "test_rack") printable(ft) test_rack();
 else if (part == "test_bay") printable(ft) test_bay();
 else if (part == "test_keystone") printable(filler_t) test_keystone();
 else if (part == "test_button") printable(btn_panel_t) test_button();
+else if (part == "floppy_cover") printable(fdc_depth) floppy_cover();

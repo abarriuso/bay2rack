@@ -354,10 +354,11 @@ export function buttonsEditor() {
     v.btn_type === 'metal' ? [rowTitle('btn_metal_d_t'), segmented('btn_metal_d', [12, 16, 19, 22], (x) => `${x} mm`)] : null,
     v.btn_type === 'retro' ? [toggle(t('btnTurbo'), v.btn_turbo, (on) => update({ btn_turbo: on })),
       v.btn_turbo ? h('small', { className: 'hint', textContent: t('turboHint') }) : null] : null,
-    v.btn_type === 'mx'
+    v.btn_type === 'mx' && v.btn_led
       ? [rowTitle('led_style_t'), cards('led_style', ['ring', 'halo', 'glow'].map((s) => ({ value: s, label: t('led_' + s), sub: t('led_' + s + '_sub'), tip: tipOf('led:' + s) })))]
       : null,
-    rowTitle('led_d_t'), segmented('led_d', [3, 5], (x) => t('led_' + x)),
+    toggle(t('btnLed'), v.btn_led, (on) => update({ btn_led: on }), v.btn_led ? '' : t('btnLed_hint')),
+    v.btn_led ? [rowTitle('led_d_t'), segmented('led_d', [3, 5], (x) => t('led_' + x))] : null,
     h('small', { className: 'hint', textContent: t('btnWiring') }),
   ];
 }

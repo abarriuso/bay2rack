@@ -102,6 +102,16 @@ CASES = (
        ("button/cap-power", {"part": "button_cap", "btn_cap": "power"}, None),
        ("button/cap-reset", {"part": "button_cap", "btn_cap": "reset"}, None),
        ("button/carrier", {"part": "button_carrier", "btn_type": "retro", "btn_turbo": True}, None)]
+    # a button panel without LEDs (btn_led off): every type, one key and two
+    + [(f"module/buttons-noled-{bt}-{n}", {"part": "rack_module", "module_type": "buttons", "btn_type": bt, "btn_count": n,
+                                           "btn_led": False}, None)
+       for bt in ("mx", "metal", "retro") for n in (1, 2)]
+    + [("fill/buttons-noled-halo", {"part": "filler", "spare_fill": "buttons", "led_style": "halo", "btn_led": False}, None),
+       # the top strip's panel (two side screws) with one key and no LEDs: e.g. a switch for the case lights
+       ("fill/buttons-noled-one", {"part": "filler", "spare_fill": "buttons", "btn_count": 1, "btn_led": False}, None)]
+    # the perforated cover of a 3.5in floppy bay: every vent pattern and bay fixing
+    + [(f"floppy/vent-{st}", {"part": "floppy_cover", "vent_style": st}, None) for st in ("slots", "louvres", "hex", "dots")]
+    + [(f"floppy/bay-{f}", {"part": "floppy_cover", "bay_fixing": f}, None) for f in ("tap", "nut", "clearance", "none")]
     # the rest of the parts
     + [("panel/1U-patch6", {"part": "rack_panel", "panel_u": 1, "panel_fill": "keystone"}, None),
        ("panel/2U-patch12", {"part": "rack_panel", "panel_u": 2, "panel_fill": "keystone", "ks_ports": 12}, None),
@@ -158,6 +168,10 @@ CASES = (
        ("bom/nkvm-mountain", {"part": "rack_module_bay", "module_type": "nkvm:side"}, None,
         ["NanoKVM mountain to plate: 4 x M3 x 8 countersunk", "(in the mountain posts)"]),
        ("bom/carrier", {"part": "button_carrier", "btn_type": "retro"}, None, ["2 x M3 x 8 screw"]),
+       ("bom/floppy-cover", {"part": "floppy_cover"}, None, ["floppy bay cover: 2 x M3 x 5 pan head  +  2 x M3 heat-set insert"]),
+       ("bom/floppy-covers-kit", {"part": "assembly", "floppy_covers": 2, "case_view": "none"}, None, ["floppy bay cover: 4 x M3"]),
+       ("bom/buttons-noled", {"part": "rack_module", "module_type": "buttons", "btn_type": "metal", "btn_led": False}, None,
+        ["metal push button, momentary (power, reset)"]),
        ("bom/fan40-20", {"part": "rack_panel", "panel_fill": "fan40", "fan40_t": 20}, None, ["x M3 x 30 screw"]),
        ("bom/fan40-two", {"part": "rack_module", "module_type": "fan40", "fan_count": 2}, None, ["fans: 2 x 40 mm fan"]),
        ("bom/fan60", {"part": "rack_module", "module_type": "fan60"}, None,

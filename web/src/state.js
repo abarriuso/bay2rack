@@ -27,7 +27,7 @@ export const DEVICE_DIMS = {
 // screws, fits, device sizes and the view stay
 export const CONTENT_KEYS = ['ks_ports', 'ks_names', 'ks_style', 'ks_labels', 'ks_label_start', 'label_text', 'label_size', 'label_align',
   'label_dx', 'label_dz', 'label_relief', 'label_depth', 'label_bold', 'vent_style', 'vent_margin', 'btn_type', 'btn_count',
-  'btn_metal_d', 'btn_turbo', 'led_style', 'led_d', 'fan_count', 'fan40_t', 'fan_guard', 'nkvm_keystones',
+  'btn_metal_d', 'btn_turbo', 'btn_led', 'led_style', 'led_d', 'fan_count', 'fan40_t', 'fan_guard', 'nkvm_keystones',
   'nkvm_split', 'kvm_boxes', 'pi_boards', 'units_override', 'bezel_depth', 'labels_multicolour'];
 export const EXAMPLE_KEYS = [...new Set([...Object.values(EXAMPLES).flatMap(Object.keys), ...CONTENT_KEYS])];
 export const GALLERY = ['router', 'kvm', 'pi', 'audio', 'client', 'network', 'unifi', 'bezel'];
