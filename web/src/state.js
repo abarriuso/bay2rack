@@ -8,7 +8,7 @@ export const SITE = 'https://bay2rack.pages.dev/';                      // the l
 export const VIEW_ONLY = new Set(['part', 'print_orientation', 'explode', 'case_view', 'case_model', 'case_window', 'show_devices',
   'demo_devices', 'show_hardware', 'section', 'scene', 'module_type', 'cover_type']);
 export const FILLS = ['keystone', 'buttons', 'fan40', 'fan60', 'fan80', 'fan92', 'fan120', 'vent', 'cable', 'label', 'blank'];
-export const MODULES = ['ms105g', 'uswflex', 'ux', 'kvm', 'nkvm', 'pi', 'piblade', 'dev1', 'dev2', 'patch', 'fan40', 'fan60', 'fan80', 'fan92', 'fan120', 'buttons',
+export const MODULES = ['ms105g', 'uswflex', 'ux', 'kvm', 'nkvm', 'pi', 'piblade', 'dev1', 'dev2', 'hdd', 'ssd', 'patch', 'fan40', 'fan60', 'fan80', 'fan92', 'fan120', 'buttons',
   'vent', 'blank', 'cable', 'label'];
 // trays that hold a list of boxes, written "kvm:jet+nano": choices, how many, default
 export const TRAYS = {
@@ -21,12 +21,12 @@ export const KVM_DIMS = { jet: 'jetkvm_dims', nano: 'nanokvm_dims', custom: 'kvm
 // device modules -> the parameters holding their size (W, H, D)
 export const DEVICE_DIMS = {
   ms105g: ['ms_w', 'ms_h', 'ms_d'], uswflex: ['usw_dims'], ux: ['ux_dims'],
-  dev1: ['dev1_dims'], dev2: ['dev2_dims'], piblade: ['pi_blade_pitch'], nkvm: ['nkvm_dims', 'nkvm_headroom'],
+  dev1: ['dev1_dims'], dev2: ['dev2_dims'], hdd: ['hdd_dims'], ssd: ['ssd_dims'], piblade: ['pi_blade_pitch'], nkvm: ['nkvm_dims', 'nkvm_headroom'],
 };
 // an example also clears what you set inside the build (port names, buttons, label, NanoKVM bay…); your case,
 // screws, fits, device sizes and the view stay
 export const CONTENT_KEYS = ['ks_ports', 'ks_names', 'ks_style', 'ks_labels', 'ks_label_start', 'label_text', 'label_size', 'label_align',
-  'label_dx', 'label_dz', 'label_relief', 'label_depth', 'label_bold', 'vent_style', 'vent_margin', 'btn_type', 'btn_count',
+  'label_dx', 'label_dz', 'label_relief', 'label_depth', 'label_bold', 'vent_style', 'vent_margin', 'btn_type', 'btn_count', 'btn_row', 'tact_size',
   'btn_metal_d', 'btn_turbo', 'btn_led', 'led_style', 'led_d', 'fan_count', 'fan40_t', 'fan_guard', 'nkvm_keystones',
   'nkvm_split', 'kvm_boxes', 'pi_boards', 'units_override', 'bezel_depth', 'labels_multicolour'];
 export const EXAMPLE_KEYS = [...new Set([...Object.values(EXAMPLES).flatMap(Object.keys), ...CONTENT_KEYS])];

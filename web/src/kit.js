@@ -4,7 +4,7 @@ import { same } from './customizer.js';
 import { t, lang } from './i18n.js';
 import { bomText } from './help.js';
 import { SITE, TESTS, $, h, S } from './state.js';
-import { calc, ksTypes, modKind, modItems, modFile, usedMods, zoneList, zoneBox, moduleBox, ksCapacity, patchSets, portLabels, patchOf, labelOf } from './model.js';
+import { calc, ksTypes, modKind, modItems, modFile, usedMods, zoneList, zoneBox, moduleBox, ksCapacity, patchSets, portLabels, patchOf, labelOf, btnRowOf } from './model.js';
 import { runJob, cachedJob, kitEngines, definesFor, setStatus } from './engine.js';
 import { hashString } from './hash.js';
 import { render } from './render.js';
@@ -56,9 +56,12 @@ export function kitList(v, withTests = $('#withTests').checked) {
   }
   const btnSets = c.zones.filter((z) => z === 'buttons').length + mods.filter((m) => m === 'buttons').length;
   if (btnSets && v.btn_type === 'retro') {
-    for (const cap of ['power', ...(v.btn_count >= 2 ? ['reset'] : []), ...(v.btn_turbo ? ['turbo'] : [])])
-      files.push({ name: `button-${cap}.stl`, qty: btnSets, part: { part: 'button_cap', btn_cap: cap } });
-    files.push({ name: 'button-carrier.stl', qty: btnSets, part: { part: 'button_carrier' } });
+    // (a row of your own: its buttons, each as many times as it is there)
+    const own = btnRowOf(v).filter((x) => ['power', 'reset', 'turbo'].includes(x));
+    const caps = btnRowOf(v).length ? own : ['power', ...(v.btn_count >= 2 ? ['reset'] : []), ...(v.btn_turbo ? ['turbo'] : [])];
+    for (const cap of [...new Set(caps)])
+      files.push({ name: `button-${cap}.stl`, qty: btnSets * caps.filter((x) => x === cap).length, part: { part: 'button_cap', btn_cap: cap } });
+    if (caps.length) files.push({ name: 'button-carrier.stl', qty: btnSets, part: { part: 'button_carrier' } });
   }
   // the perforated covers of the floppy bays (the same piece for each)
   if (v.floppy_covers > 0) files.push({ name: 'floppy-cover.stl', qty: v.floppy_covers, part: { part: 'floppy_cover' } });

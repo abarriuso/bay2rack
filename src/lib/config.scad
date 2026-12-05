@@ -228,24 +228,27 @@ n_btn = part == "rack_panel" ? (panel_fill == "buttons" ? 1 : 0)
         ? len([for (zn = zones) if (zn[2] == "buttons" && btn_fits(zone_w_of(zn), zone_h_of(zn))) 1])
           + (part == "assembly" ? len([for (m = used_mods) if (m == "buttons") 1]) : 0)
       : 0;
-n_keys = btn_count + (btn_type == "retro" && btn_turbo ? 1 : 0);
 // the first button panel's thickness (caps, test piece): a spare zone (its filler, or the frame when cut into it), else a 1U module
 btn_panel_t = len([for (zn = zones) if (zn[2] == "buttons") 1]) > 0 ? (filler_mode == "separate" ? filler_t : ft) : panel_t;
 if (n_btn > 0) {
+    // (in the block: the panel's row is worked out in fills.scad, after this file)
+    n_keys = len(btn_key_kinds);
+    n_leds = len(btn_led_kinds);
+    // the panel's LEDs: what each one shows
+    btn_led_line = btn_type == "retro" && !btn_custom ? str("(power green, HDD amber", btn_turbo ? ", turbo yellow" : "", ")")
+        : str("(", str_join([for (k = btn_led_kinds) k == "hdd" ? "disk activity" : k]), ")");
     if (btn_type == "metal") {
-        echo(str("BOM | buttons: ", n_btn * btn_count, " x ", btn_metal_d, " mm metal push button, momentary", btn_led ? ", LED ring" : "", " (",
-                 btn_count >= 2 ? "power, reset" : "power", ")"));
-        if (btn_led) echo(str("BOM | buttons: ", n_btn, " x ", led_d, " mm dome LED (disk activity) + front-panel header wires"));
+        if (n_keys > 0) echo(str("BOM | buttons: ", n_btn * n_keys, " x ", btn_metal_d, " mm metal push button, momentary",
+                 len([for (k = btn_key_kinds) if (k == "power") 1]) > 0 && btn_has_led ? ", LED ring" : "", " (", str_join(btn_key_kinds), ")"));
     } else if (btn_type == "retro") {
-        echo(str("BOM | buttons: ", n_btn * n_keys, " x 12 x 12 mm tactile switch (12 x 12 x 7.3) + the printed caps (part = button_cap)"));
-        if (btn_led) echo(str("BOM | buttons: ", n_btn * (btn_turbo ? 3 : 2), " x ", led_d, " mm dome LED (power green, HDD amber",
-                 btn_turbo ? ", turbo yellow" : "", ") + front-panel header wires"));
-        echo(str("BOM | buttons: ", n_btn * 2, " x M3 x 8 screw", m3_fixing == "selftap" ? M3_INTO : str(" + ", n_btn * 2, " x M3 heat-set insert (switch carrier)")));
+        if (n_keys > 0) echo(str("BOM | buttons: ", n_btn * n_keys, " x ", rt_tact[0], " x ", rt_tact[0], " mm tactile switch (", rt_tact[0], " x ", rt_tact[0], " x ", rt_tact[1],
+                 ") + the printed caps (part = button_cap)"));
+        if (len(rt_posts(U - 0.79)) > 0)
+            echo(str("BOM | buttons: ", n_btn * 2, " x M3 x 8 screw", m3_fixing == "selftap" ? M3_INTO : str(" + ", n_btn * 2, " x M3 heat-set insert (switch carrier)")));
     } else {
-        echo(str("BOM | buttons: ", n_btn * btn_count, " x MX-compatible keyboard switch + 1u keycap (",
-                 btn_count >= 2 ? "power, reset" : "power", ")"));
-        if (btn_led) echo(str("BOM | buttons: ", n_btn * 2, " x ", led_d, " mm dome LED (power, disk activity) + front-panel header wires"));
+        if (n_keys > 0) echo(str("BOM | buttons: ", n_btn * n_keys, " x MX-compatible keyboard switch + 1u keycap (", str_join(btn_key_kinds), ")"));
     }
+    if (n_leds > 0) echo(str("BOM | buttons: ", n_btn * n_leds, " x ", led_d, " mm dome LED ", btn_led_line, " + front-panel header wires"));
 }
 // fans: the fan fills and modules this part makes, only where they fit (the model leaves them out otherwise),
 // [type, how many, the plate their screws go through: a module, the filler panel, or the frame they are cut into]
@@ -271,19 +274,26 @@ for (f = FANS) {
 if ((part == "assembly" && rear_slots) || part == "pci_bracket")
     echo(str("BOM | rear slots: ", part == "pci_bracket" ? 1 : 2, " x printed PCI-slot bracket",
              part == "pci_bracket" ? (pci_kind == "lan" ? " (network cables)" : " (power cable)") : " (network cables, power cable)", " + the case's slot screws"));
+// the disk trays: the drives' own screws, through the walls into their side holes
+n_hdd = len([for (m = bom_mods) if (m == "hdd") 1]);
+n_ssd = len([for (m = bom_mods) if (m == "ssd") 1]);
+if (n_hdd > 0) echo(str("BOM | disk trays: ", 4 * n_hdd, " x 6-32 UNC x 1/4in screw (3.5in drive screws - most cases come with them)"));
+if (n_ssd > 0) echo(str("BOM | disk trays: ", 8 * n_ssd, " x M3 x 5 screw (2.5in drive screws)"));
 if (n_ties > 0) echo(str("BOM | zip ties: ", 2 * n_ties, " x 2.5-3.6 mm cable tie (holds the device)"));
 function dev_of(m) = let(k = mod_kind(m), it = mod_items(m))
     k == "ms105g" ? ["5-port switch (MS105G size)"] : k == "uswflex" ? ["UniFi USW-Flex-Mini"] : k == "ux" ? ["UniFi Express"]
   : k == "kvm" ? [for (b = it) b == "jet" ? "JetKVM" : b == "nano" ? "NanoKVM Full" : "KVM (your size)"]
   : k == "pi" || k == "piblade" ? [for (b = k == "pi" ? pi_list(it) : blade_list(it))
                                    b == "zero" ? "Raspberry Pi Zero" : str("Raspberry Pi ", str_split(b, "i")[1])]
-  : k == "nkvm" ? ["NanoKVM Lite"] : k == "dev1" ? ["your device 1"] : k == "dev2" ? ["your device 2"] : [];
+  : k == "nkvm" ? ["NanoKVM Lite"] : k == "dev1" ? ["your device 1"] : k == "dev2" ? ["your device 2"]
+  : k == "hdd" ? ["3.5in hard disk"] : k == "ssd" ? ["2.5in drive (SSD)", "2.5in drive (SSD)"] : [];
 bom_devs = [for (m = bom_mods) each dev_of(m)];
 if (len(bom_devs) > 0) {
     echo(str("BOM | devices (not included): ", count_list(bom_devs)));
     has_kvm = len([for (m = bom_mods) if (mod_kind(m) == "kvm" || mod_kind(m) == "nkvm") 1]) > 0;
     echo(str("BOM | cables and power (not included): a network patch cable per port",
-             has_kvm ? ", HDMI + USB cables from each KVM to its computer" : "", ", the devices' power supplies (or USB-C / PoE)"));
+             has_kvm ? ", HDMI + USB cables from each KVM to its computer" : "",
+             n_hdd + n_ssd > 0 ? ", a SATA data cable and a SATA power plug per drive" : "", ", the devices' power supplies (or USB-C / PoE)"));
 }
 
 module check_len(label, s, L, r)
@@ -334,7 +344,7 @@ for (z = rack_zs) {
 //  Parameter checks: values that are in range one by one but do not go together
 // ---------------------------------------------------------------------
 KS_TYPES = ["rj45m", "rj45", "hdmi", "usb", "rca", "jack", "toslink", "cover", "pass", "none"];
-MOD_KINDS = concat(["ms105g", "kvm", "kvm2", "pi", "piblade", "nkvm", "uswflex", "ux", "dev1", "dev2", "patch",
+MOD_KINDS = concat(["ms105g", "kvm", "kvm2", "pi", "piblade", "nkvm", "uswflex", "ux", "dev1", "dev2", "hdd", "ssd", "patch",
                     "buttons", "vent", "blank", "cable", "label"], [for (f = FANS) str("fan", f[0])]);
 function known(x, list) = len([for (y = list) if (y == x) 1]) > 0;
 for (tp = ks_types) if (!known(tp, KS_TYPES)) echo(str("WARNING: unknown keystone type '", tp, "' in ks_ports_list - use ", KS_TYPES));

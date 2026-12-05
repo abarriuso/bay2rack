@@ -54,6 +54,8 @@ module rack_module(type) {
     else if (type == "ux") dev_mount(ux_dims);
     else if (type == "dev1") dev_mount(dev1_dims);
     else if (type == "dev2") dev_mount(dev2_dims);
+    else if (type == "hdd") disk_mount("hdd");
+    else if (type == "ssd") disk_mount("ssd");
 
     else if (mod_kind(type) == "patch") rack_panel_u(1, "keystone", patch_types(type), patch_names(type));
     else if (mod_kind(type) == "label") rack_panel_u(1, "label", text = label_of(type));
@@ -454,6 +456,57 @@ module dev_mount(dims) {
 }
 
 // ---------------------------------------------------------------------
+//  Disk trays (1U): a 3.5in hard disk, or two 2.5in drives (SSD) one over the other. A floor and two side
+//  walls behind a vented plate; the drive's face (the end without connectors) towards the plate, its
+//  connectors to the back - into the case, where the SATA cables are. Screwed through the walls into the
+//  drive's own side holes (SFF-8301 / SFF-8201). Prints front face down, like the other modules: the floor
+//  and the walls stand up, the screw holes go across them.
+// ---------------------------------------------------------------------
+// [W x H x D, side holes from the drive face, their height above its bottom, screw clearance, wall, drives, gap
+//  between them]
+function disk_spec(k) = k == "hdd" ? [hdd_dims, [28.5, 130.1], 6.35, 3.9, 3, 1, 0]
+                                   : [ssd_dims, [14, 90.6], 3, 3.4, 2.5, 2, 3];
+disk_gap = 1.5;                                       // the drive's face to the plate
+disk_floor = 2.4;
+function disk_c(k) = let(S = disk_spec(k)) [S[0][0] + mount_clear, S[5] * S[0][1] + (S[5] - 1) * S[6], S[0][2]];
+// bottom of each drive, over the plate's bottom: the stack centred in the 1U plate
+function disk_zs(k) = let(S = disk_spec(k), c = disk_c(k), z0 = max(disk_floor + 0.8, (U - 0.79 - c[1]) / 2))
+    [for (i = [0 : S[5] - 1]) z0 + i * (S[0][1] + S[6])];
+function disk_fits(k) = let(S = disk_spec(k), c = disk_c(k))
+    c[0] + 2 * S[4] <= 2 * x_in - 1 && disk_zs(k)[0] + c[1] <= U - 0.79 + 0.01;
+module disk_mount(k) {
+    S = disk_spec(k);
+    d = S[0];
+    c = disk_c(k);
+    wall = S[4];
+    zs = disk_zs(k);
+    zf = zs[0] - disk_floor;                          // floor bottom
+    top = zs[len(zs) - 1] + d[1];                     // top of the last drive
+    L = disk_gap + d[2];
+    if (!disk_fits(k)) echo(str("WARNING: the ", k == "hdd" ? "3.5in disk" : "2.5in drives", " do not fit in a 1U tray - check ",
+                                k == "hdd" ? "hdd_dims" : "ssd_dims"));
+    difference() {
+        union() {
+            plate(panel_w, U - 0.79, panel_t, 0.6);
+            translate([-c[0] / 2 - wall, -eps, zf]) cube([c[0] + 2 * wall, L, disk_floor + eps]);
+            for (s = [-1, 1]) translate([s * (c[0] / 2 + wall / 2) - wall / 2, -eps, zf]) cube([wall, L, top - zf]);
+            // gussets where the walls meet the plate: the tray hangs 100-150 mm behind it
+            for (s = [-1, 1]) translate([s * (c[0] / 2 + wall / 2) - wall / 2, 0, 0])
+                multmatrix(YZ) linear_extrude(wall) polygon([[-eps, zf], [14, zf], [-eps, zf + 14]]);
+        }
+        panel_holes(panel_zs(1), panel_t, panel_hole_slot);
+        // the vented face: air through the plate along the drives
+        translate([0, 0, zs[0]]) vent_cut(c[0] - 6 + 2 * vent_margin, top - zs[0], panel_t);
+        // the screw holes, across the walls at the drive's side holes
+        for (z = zs, y = S[1]) translate([0, disk_gap + y, z + S[2]]) rotate([0, 90, 0])
+            cylinder(d = S[3], h = c[0] + 2 * wall + 2, center = true, $fn = 20);
+        // floor slots along the depth: air under the drive, less plastic
+        n = max(1, floor((c[0] - 16) / 14));
+        for (i = [0 : n - 1]) translate([-(n - 1) * 7 + i * 14 - 3, 18, zf - 1]) cube([6, max(4, L - 36), disk_floor + 2]);
+    }
+}
+
+// ---------------------------------------------------------------------
 //  Rear PCI-slot bracket that replaces a slot cover. Print orientation:
 //  plate flat on the bed (X width, Y length), top tab rising +Z.
 //  lan   = keyhole: pass the RJ45 plugs through the round end, then slide the cables down the slot
@@ -611,7 +664,9 @@ module test_bay() {
 // hole, or (retro) a cap's opening with one carrier post for the insert
 module test_button() {
     h = U - 0.79; w = hole_s - R[0] - 6; t = btn_panel_t;
-    k = btn_keys(w, h)[0];
+    // (retro: the rightmost button, its carrier post to its right; a row with no buttons: its middle)
+    K = btn_keys(w, h);
+    k = len(K) == 0 ? [0] : btn_type == "retro" ? [for (x = K) if (x[0] == max([for (y = K) y[0]])) x][0] : K[0];
     bx = btn_type == "retro" ? [k[0] - 16, k[0] + 26] : [k[0] - 17, k[0] + 17];
     translate([-(bx[0] + bx[1]) / 2, 0, 0]) intersection() {
         difference() {
