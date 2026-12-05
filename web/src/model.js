@@ -31,7 +31,10 @@ export function modItems(m, v = S.values) {
   if (k === 'pi' || k === 'piblade') return String(v.pi_boards).split('+').filter(Boolean);
   return [];
 }
-export const DEVICE_MODS = ['ms105g', 'uswflex', 'ux', 'dev1', 'dev2'];
+// the button panel's row of your own (btn_row): its items, left to right; empty = the usual row
+export const BTN_ITEMS = ['power', 'reset', 'turbo', 'led_power', 'led_hdd', 'led_turbo', 'vent'];
+export const btnRowOf = (v) => String(v.btn_row ?? '').split('+').filter((x) => BTN_ITEMS.includes(x));
+export const DEVICE_MODS = ['ms105g', 'uswflex', 'ux', 'dev1', 'dev2', 'hdd', 'ssd'];
 // fans: [size, smallest zone] (FANS in config.scad); a fan module takes the units its fan needs: 40 mm 1U, 60 / 80 mm 2U,
 // 92 / 120 mm 3U
 export const FAN_SPECS = { fan40: [40, 41], fan60: [60, 62], fan80: [80, 82], fan92: [92, 94], fan120: [120, 121.5] };

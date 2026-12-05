@@ -3,7 +3,7 @@ import { same } from './customizer.js';
 import { t } from './i18n.js';
 import { stepHelp, paramHelp } from './help.js';
 import { FILLS, MODULES, TRAYS, KVM_DIMS, DEVICE_DIMS, PORTS, FILAMENTS, UI, saveUI, filamentHexes, $, h, num, S } from './state.js';
-import { calc, splitList, ksTypes, modKind, modItems, modU, modLabel, trayFits, zoneBox, moduleBox, ksCapacity, ksPlaces, patchSets, fanMax, isFan, portLabels, patchOf, patchSpec, labelOf, labelSpec } from './model.js';
+import { calc, splitList, ksTypes, modKind, modItems, modU, modLabel, trayFits, zoneBox, moduleBox, ksCapacity, ksPlaces, patchSets, fanMax, isFan, portLabels, patchOf, patchSpec, labelOf, labelSpec, BTN_ITEMS, btnRowOf } from './model.js';
 import { viewer, setColour } from './engine.js';
 import { update } from './edit.js';
 import { tipOf, choice, segmented, cards, select, faced, toggle, rowTitle, sliderRow, withTitle } from './widgets.js';
@@ -347,19 +347,51 @@ export function portNames(types, own = null) {
       'aria-label': `${t('portName')} ${i + 1}`, onchange: (e) => set(i, e.target.value) }))));
 }
 
+// the items of a button row of your own (btn_row), and the usual row it starts from
+const BTN_ROW_MAX = 8;
+const usualRow = (v) => [...(v.btn_led ? ['led_power', 'led_hdd'] : []), 'power', ...(v.btn_count >= 2 ? ['reset'] : []),
+  ...(v.btn_type === 'retro' && v.btn_turbo ? ['turbo', ...(v.btn_led ? ['led_turbo'] : [])] : [])];
+
+// the row, left to right: a list per place, plus an empty one to add another
+function btnRowEditor(items) {
+  const set = (next) => update({ btn_row: next.join('+') });
+  const slots = [];
+  for (let i = 0; i < BTN_ROW_MAX && i <= items.length; i++) {
+    const opts = [...(items[i] ? (items.length > 1 ? [['', t('btnRow_remove')]] : []) : [['', t('btnRow_add')]]),
+      ...BTN_ITEMS.map((x) => [x, t('bi_' + x)])];
+    const sel = select(null, opts, items[i] ?? '', (val) => {
+      const next = [...items];
+      if (val) next[i] = val; else next.splice(i, 1);
+      set(next.filter(Boolean));
+    });
+    sel.setAttribute('aria-label', `${t('btnRow_t')} · ${i + 1}`);
+    slots.push(sel);
+  }
+  return h('div', { className: 'tray' }, h('div', { className: 'tray-slots' }, slots),
+    h('small', { className: 'hint', textContent: t('btnRow_tip') }));
+}
+
 export function buttonsEditor() {
   const v = S.values;
+  const row = btnRowOf(v);
+  const own = row.length > 0;
+  const leds = own ? row.some((x) => x.startsWith('led_')) : v.btn_led;
   return [
     cards('btn_type', ['mx', 'metal', 'retro'].map((x) => ({ value: x, label: t('btnType_' + x), sub: t('btnType_' + x + '_sub') }))),
-    rowTitle('btn_count_t'), segmented('btn_count', [1, 2], (x) => t('btn_' + x)),
     v.btn_type === 'metal' ? [rowTitle('btn_metal_d_t'), segmented('btn_metal_d', [12, 16, 19, 22], (x) => `${x} mm`)] : null,
-    v.btn_type === 'retro' ? [toggle(t('btnTurbo'), v.btn_turbo, (on) => update({ btn_turbo: on })),
-      v.btn_turbo ? h('small', { className: 'hint', textContent: t('turboHint') }) : null] : null,
-    v.btn_type === 'mx' && v.btn_led
+    v.btn_type === 'retro' ? [rowTitle('tact_t'), segmented('tact_size', [12, 6], (x) => t('tact_' + x))] : null,
+    // your own row: which buttons, LEDs and vents, in what order (it starts from the usual one)
+    toggle(t('btnRow'), own, (on) => update({ btn_row: on ? usualRow(v).join('+') : '' }), own ? '' : t('btnRow_hint')),
+    own ? [rowTitle('btnRow_t'), btnRowEditor(row)] : [
+      rowTitle('btn_count_t'), segmented('btn_count', [1, 2], (x) => t('btn_' + x)),
+      v.btn_type === 'retro' ? [toggle(t('btnTurbo'), v.btn_turbo, (on) => update({ btn_turbo: on })),
+        v.btn_turbo ? h('small', { className: 'hint', textContent: t('turboHint') }) : null] : null,
+      toggle(t('btnLed'), v.btn_led, (on) => update({ btn_led: on }), v.btn_led ? '' : t('btnLed_hint'))],
+    own && row.includes('turbo') ? h('small', { className: 'hint', textContent: t('turboHint') }) : null,
+    v.btn_type === 'mx' && leds
       ? [rowTitle('led_style_t'), cards('led_style', ['ring', 'halo', 'glow'].map((s) => ({ value: s, label: t('led_' + s), sub: t('led_' + s + '_sub'), tip: tipOf('led:' + s) })))]
       : null,
-    toggle(t('btnLed'), v.btn_led, (on) => update({ btn_led: on }), v.btn_led ? '' : t('btnLed_hint')),
-    v.btn_led ? [rowTitle('led_d_t'), segmented('led_d', [3, 5], (x) => t('led_' + x))] : null,
+    leds ? [rowTitle('led_d_t'), segmented('led_d', [3, 5], (x) => t('led_' + x))] : null,
     h('small', { className: 'hint', textContent: t('btnWiring') }),
   ];
 }

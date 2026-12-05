@@ -217,6 +217,8 @@ module icon2d(kind, s) {
     } else if (kind == "reset") {
         difference() { circle(d = s); circle(d = s * 0.72); polygon([[0, 0], [s, s * 0.2], [s, s]]); }
         translate([s * 0.42, s * 0.12]) polygon([[-s * 0.2, 0], [s * 0.2, 0], [0, s * 0.32]]);
+    } else if (kind == "turbo") {   // a lightning bolt
+        polygon([[s * 0.12, s * 0.5], [-s * 0.3, -s * 0.04], [-s * 0.02, -s * 0.04], [-s * 0.14, -s * 0.5], [s * 0.3, s * 0.06], [s * 0.02, s * 0.06]]);
     } else {   // hdd: a disk drum
         difference() { offset(r = s * 0.12) square([s * 0.75, s * 0.85], center = true);
                        offset(r = s * 0.06) square([s * 0.55, s * 0.65], center = true); }
@@ -227,34 +229,36 @@ module icon2d(kind, s) {
 // ---- what goes where, for each button type -----------------------------------------------------
 //   mx    = keyboard switches (MX type) + keycaps, power and HDD LEDs
 //   metal = the round metal PC push buttons you buy (anti-vandal, nut behind; the power one has its own LED ring)
-//   retro = a 90s PC front: printed POWER / RESET (/ TURBO) buttons on 12 x 12 tactile switches held by a
+//   retro = a 90s PC front: printed POWER / RESET (/ TURBO) buttons on tactile switches (12 x 12, or 6 x 6) held by a
 //           printed carrier behind the panel, POWER / HDD (/ TURBO) LEDs, engraved labels and pinstripes
 // keys [x, z, kind, w, h] (w, h: retro cap size), leds [x, z, kind]
 rt_zc = 2;                                          // retro row above the zone centre (labels go under it)
 RT_CAPS = [["power", 24, 14], ["reset", 12, 8], ["turbo", 12, 8]];
 function rt_cap(kind) = [for (c = RT_CAPS) if (c[0] == kind) c][0];
 // right to left: the big POWER, RESET, TURBO; then the LEDs POWER - TURBO - HDD (left to right) and pinstripes
-function rt_keys(h) = let(zc = h / 2 + rt_zc)
+function rt_keys(h) = let(zc = h / 2 + rt_zc) btn_custom ? br_keys(zc) :
     concat([[37, zc, "power", 24, 14]], btn_count >= 2 ? [[11, zc, "reset", 12, 8]] : [],
            btn_turbo ? [[btn_count >= 2 ? -7 : 11, zc, "turbo", 12, 8]] : []);
 function rt_left(h) = min([for (k = rt_keys(h)) k[0] - k[3] / 2]) - 2.4;       // left edge of the buttons + collar
 rt_post_d = 8.2;                                     // carrier posts: 2 mm of wall round the M3 insert
-function rt_posts(h) = [[rt_left(h) - 4.7, h / 2 + rt_zc], [37 + 12 + 2.4 + 4.7, h / 2 + rt_zc]];   // carrier screws
-function rt_leds(h) = let(n = btn_turbo ? 3 : 2, x1 = rt_posts(h)[0][0] - 3.5 - 7.5, zc = h / 2 + rt_zc)
+function rt_posts(h) = let(K = rt_keys(h)) len(K) == 0 ? []                                         // carrier screws
+    : [[rt_left(h) - 4.7, h / 2 + rt_zc], [max([for (k = K) k[0] + k[3] / 2]) + 2.4 + 4.7, h / 2 + rt_zc]];
+function rt_leds(h) = btn_custom ? br_leds(h / 2 + rt_zc + 1) : let(n = btn_turbo ? 3 : 2, x1 = rt_posts(h)[0][0] - 3.5 - 7.5, zc = h / 2 + rt_zc)
     !btn_led ? [] : [for (i = [0 : n - 1]) [x1 - (n - 1 - i) * 12, zc + 1, btn_turbo ? ["power", "turbo", "hdd"][i] : ["power", "hdd"][i]]];
 function btn_keys(w, h) =
     btn_type == "retro" ? rt_keys(h)
+  : btn_custom ? br_keys(h / 2 + (btn_type == "metal" ? 2 : 3))
   : btn_type == "metal" ? let(zc = h / 2 + 2) (btn_count >= 2 ? [[-30, zc, "power"], [30, zc, "reset"]] : [[btn_led ? -16 : 0, zc, "power"]])
   : btn_layout(w, h)[0];
 function btn_leds(w, h) =
     btn_type == "retro" ? rt_leds(h)
+  : btn_custom ? br_leds(h / 2 + (btn_type == "metal" ? 2 : 3))
   : btn_type == "metal" ? (btn_led ? [[btn_count >= 2 ? 0 : 16, h / 2 + 2, "hdd"]] : [])
   : [for (k = btn_layout(w, h)[1]) [k[0], led_style == "halo" ? k[1] - mx_cut / 2 - halo_gap - halo_w / 2 : k[1], k[2]]];
-// the halo needs a keyboard switch; the other buttons take a plain LED ring instead. none: no LEDs at all (btn_led off)
-btn_led_style = !btn_led ? "none" : btn_type != "mx" && led_style == "halo" ? "ring" : led_style;
 
 // the room a button panel needs, w x h
-function btn_need() = btn_type == "retro" ? [118, 30] : btn_type == "metal" ? [btn_count >= 2 ? 90 : 60, btn_metal_d + 12]
+function btn_need() = btn_custom ? [br_fixed + 4 + br_nv * 14, btn_type == "retro" ? 30 : btn_type == "metal" ? btn_metal_d + 12 : mx_cut + 13]
+                    : btn_type == "retro" ? [118, 30] : btn_type == "metal" ? [btn_count >= 2 ? 90 : 60, btn_metal_d + 12]
                     : [btn_count >= 2 ? 100 : 60, mx_cut + 13];
 function btn_fits(w, h) = h >= btn_need()[1] && w >= btn_need()[0];
 module buttons_check(w, h) {
@@ -272,14 +276,14 @@ module led_cut(k, t, style, icon = true) {
     translate([k[0], 0, k[1]]) {
         if (style == "glow") {
             slot_y(led_d + 0.4, 0, -t + 0.6, t + 9);                                     // blind hole, 0.6 mm skin
-            xz_extrude(-t - eps, 0.3 + eps) icon2d(k[2] == "hdd" ? "hdd" : "power", 4.4);    // the icon lights up
+            xz_extrude(-t - eps, 0.3 + eps) icon2d(k[2], 4.4);                               // the icon lights up
         } else if (style == "halo") {
             slot_y(led_d + 0.2, 0, -t + 0.4, t + 9);                                     // shines into the ring
         } else {
             slot_y(led_d + 0.25, 0, -t - eps, t + 9);
             translate([0, -t - eps, 0]) rotate([-90, 0, 0]) cylinder(d1 = led_d + 3.2, d2 = led_d + 0.25, h = 1.5);
             xz_extrude(-t - eps, 0.5 + eps) difference() { circle(d = led_d + 6.4); circle(d = led_d + 5.4); }
-            if (icon) xz_extrude(-t - eps, 0.6 + eps) translate([0, -led_d / 2 - 6]) icon2d(k[2] == "hdd" ? "hdd" : "power", 4.2);
+            if (icon) xz_extrude(-t - eps, 0.6 + eps) translate([0, -led_d / 2 - 6]) icon2d(k[2], 4.2);
         }
         slot_y(led_flange + 0.3, 0, -t + max(stop, 0.4), 12);     // wider bore for the LED flange
     }
@@ -315,6 +319,9 @@ module buttons_cut(w, h, t) {
     }
     for (k = btn_leds(w, h)) led_cut(k, t, btn_led_style, false);
     xz_extrude(-t - eps, 0.6 + eps) btn_legends2d(w, h);
+    // your row's vented stretches (too narrow for a vent: left solid)
+    if (br_vw >= 14) for (x = br_vents) translate([x, 0, 0]) vent_cut(br_vw - 6 + 2 * vent_margin, h, t);
+    else if (br_nv > 0) echo(str("WARNING: no room for the vents of btn_row - ", round(br_vw * 10) / 10, " mm each, 14 at least"));
     if (btn_type == "retro") for (p = rt_posts(h)) translate([p[0], rt_carrier_y + eps, p[1]]) rotate([90, 0, 0])
         cylinder(d = m3_fixing == "selftap" ? M3_TAP : hw("M3")[2], h = hw("M3")[3] + 0.3, $fn = 24);   // inserts (or pilots) for the carrier screws
 }
@@ -329,7 +336,7 @@ module btn_legends2d(w, h) {
             translate([k[0], k[1] - (btn_type == "metal" ? btn_metal_d / 2 + 5.5 : mx_cut / 2 + (btn_led_style == "halo" ? 7.5 : 5.2))])
                 icon2d(k[2], 4.6);
         if (btn_led_style == "ring") for (k = btn_leds(w, h))
-            translate([k[0], k[1] - led_d / 2 - 6]) icon2d(k[2] == "hdd" ? "hdd" : "power", 4.2);
+            translate([k[0], k[1] - led_d / 2 - 6]) icon2d(k[2], 4.2);
     }
 }
 
@@ -339,10 +346,52 @@ module btn_legends2d(w, h) {
 rt_collar = 2.4;                                     // 45 deg collar, ends at the back face of the panel
 rt_flange = 0.6;
 rt_stem = 1.5;
-rt_tact = [12, 7.3, 3.6];                            // 12 x 12 tactile switch: size, height to the actuator top, body
+// the tactile switch (tact_size): size, height to the actuator top, body, leg pitch across and along. 12 x 12 x 7.3,
+// or the small four-leg 6 x 6 x 5 of the Arduino kits
+rt_tact = tact_size == 6 ? [6, 5, 3.5, 6.5, 4.5] : [12, 7.3, 3.6, 12.5, 5];
 rt_carrier_y = rt_flange + rt_stem + 0.2 + rt_tact[1] - rt_tact[2];   // front of the carrier (body of the switch)
 rt_switch_y = rt_carrier_y + rt_tact[2];             // switch base
 rt_carrier_t = rt_switch_y + 2 - rt_carrier_y;
+
+// ---- your own row (btn_row): buttons, LEDs and vented stretches left to right ------------------------------
+// Each button and LED takes its own width, the vents share what is left of the zone; the row is centred. (A halo
+// needs its LED in the key's ring: in your own row an LED is its own ring.)
+BTN_ITEMS = ["power", "reset", "turbo", "led_power", "led_hdd", "led_turbo", "vent"];
+BTN_ROW = [for (x = btn_row == "" ? [] : str_split(btn_row, "+")) if (len([for (k = BTN_ITEMS) if (k == x) 1]) > 0) x];
+for (x = btn_row == "" ? [] : str_split(btn_row, "+")) if (len([for (k = BTN_ITEMS) if (k == x) 1]) == 0)
+    echo(str("WARNING: unknown item '", x, "' in btn_row - use ", BTN_ITEMS));
+btn_custom = len(BTN_ROW) > 0;
+function bi_key(x) = x == "power" || x == "reset" || x == "turbo";
+function bi_led(x) = x == "led_power" || x == "led_hdd" || x == "led_turbo";
+function bi_kind(x) = bi_led(x) ? str_after(x, "_") : x;
+br_zone_w = hole_s - R[0] - 6;                      // every button zone is this wide (a 1U module, a spare zone)
+function br_w0(x) = bi_led(x) ? (led_d >= 5 ? 14 : 12)
+    : btn_type == "retro" ? rt_cap(x)[1] + 2 * rt_collar + 4
+    : btn_type == "metal" ? btn_metal_d + 10 : mx_cut + 10;
+br_keys_i = [for (i = [0 : 1 : len(BTN_ROW) - 1]) if (bi_key(BTN_ROW[i])) i];
+// (retro: room for the carrier's posts outside the outer buttons)
+function br_pad(i) = btn_type == "retro" && bi_key(BTN_ROW[i]) && len(br_keys_i) > 0
+    ? [i == br_keys_i[0] ? 10 : 0, i == br_keys_i[len(br_keys_i) - 1] ? 10 : 0] : [0, 0];
+br_fixed = sum_list([for (i = [0 : 1 : len(BTN_ROW) - 1]) if (BTN_ROW[i] != "vent") br_w0(BTN_ROW[i]) + br_pad(i)[0] + br_pad(i)[1]]);
+br_nv = len([for (x = BTN_ROW) if (x == "vent") 1]);
+br_vw = br_nv == 0 ? 0 : max(0, (br_zone_w - 4 - br_fixed) / br_nv);
+br_ws = [for (i = [0 : 1 : len(BTN_ROW) - 1]) BTN_ROW[i] == "vent" ? br_vw : br_w0(BTN_ROW[i]) + br_pad(i)[0] + br_pad(i)[1]];
+function br_x(i) = -sum_list(br_ws) / 2 + sum_list([for (j = [0 : 1 : i - 1]) br_ws[j]])
+    + (BTN_ROW[i] == "vent" ? br_ws[i] / 2 : br_pad(i)[0] + br_w0(BTN_ROW[i]) / 2);
+// keys [x, z, kind(, cap w, cap h)] and leds [x, z, kind] of your row, its middle line at zc
+function br_keys(zc) = [for (i = br_keys_i) let(k = BTN_ROW[i])
+    btn_type == "retro" ? [br_x(i), zc, k, rt_cap(k)[1], rt_cap(k)[2]] : [br_x(i), zc, k]];
+function br_leds(zc) = [for (i = [0 : 1 : len(BTN_ROW) - 1]) if (bi_led(BTN_ROW[i])) [br_x(i), zc, bi_kind(BTN_ROW[i])]];
+br_vents = [for (i = [0 : 1 : len(BTN_ROW) - 1]) if (BTN_ROW[i] == "vent") br_x(i)];
+btn_has_led = btn_custom ? len([for (x = BTN_ROW) if (bi_led(x)) 1]) > 0 : btn_led;
+// the buttons and LEDs of the panel by kind, for the list of parts: [power, reset, turbo], [power, hdd, turbo]
+btn_key_kinds = btn_custom ? [for (i = br_keys_i) BTN_ROW[i]]
+    : concat(["power"], btn_count >= 2 ? ["reset"] : [], btn_type == "retro" && btn_turbo ? ["turbo"] : []);
+btn_led_kinds = btn_custom ? [for (x = BTN_ROW) if (bi_led(x)) bi_kind(x)]
+    : !btn_led ? [] : btn_type == "metal" ? ["hdd"] : btn_type == "retro" ? concat(["power"], btn_turbo ? ["turbo"] : [], ["hdd"]) : ["power", "hdd"];
+
+// the halo needs a keyboard switch; the other buttons take a plain LED ring instead. none: no LEDs at all (btn_led off)
+btn_led_style = !btn_has_led ? "none" : (btn_type != "mx" || btn_custom) && led_style == "halo" ? "ring" : led_style;
 function upper(s) = chr([for (c = s) let(o = ord(c)) o >= 97 && o <= 122 ? o - 32 : o]);
 
 module rt_opening2d(cw, ch, grow = 0) offset(r = 1.5 + grow) square([cw - 3 + 0.6, ch - 3 + 0.6], center = true);
@@ -359,8 +408,8 @@ module retro_cut(w, h, t) {
     for (z = [h - 3.6, h - 6]) if (z > zc + 9)
         xz_extrude(-t - eps, 0.5 + eps) translate([0, z]) rslot2d(w - 8, 1);
     // (no LEDs: the block runs up to the left carrier post)
-    x1 = btn_led ? min([for (k = rt_leds(h)) k[0]]) - 9 : rt_posts(h)[0][0] - 8;
-    if (x1 > -w / 2 + 14) for (i = [0 : 3])
+    x1 = btn_custom ? 0 : btn_led ? min([for (k = rt_leds(h)) k[0]]) - 9 : rt_posts(h)[0][0] - 8;
+    if (!btn_custom && x1 > -w / 2 + 14) for (i = [0 : 3])
         xz_extrude(-t - eps, 0.6 + eps) translate([(-w / 2 + 5 + x1) / 2, zc + 6 - i * 4]) rslot2d(x1 - (-w / 2 + 5), 1.2);
 }
 
@@ -380,17 +429,21 @@ module button_cap(kind = btn_cap, t = filler_t) {
 
 // the carrier with the tactile switches, screwed onto the two posts behind the panel; panel coordinates
 // (x across, z up from the zone bottom, y back from the panel back face). Prints back face down.
-module button_carrier(h = U - 0.79) {
+module button_carrier(h = U - 0.79) if (len(rt_posts(h)) > 0) {
     P = rt_posts(h);
     x0 = P[0][0] - 4; x1 = P[1][0] + 4;
     zc = h / 2 + rt_zc;
     difference() {
         translate([x0, rt_carrier_y, zc - 8]) cube([x1 - x0, rt_carrier_t, 16]);
         for (k = rt_keys(h)) translate([k[0], 0, zc]) {
-            translate([-6.2, rt_carrier_y - eps, -6.2]) cube([12.4, rt_tact[2] + eps, 12.4]);          // the switch body
-            for (sx = [-1, 1], sz = [-1, 1]) translate([sx * 6.25, rt_switch_y - 1, sz * 2.5])         // its four legs
+            translate([-rt_tact[0] / 2 - 0.2, rt_carrier_y - eps, -rt_tact[0] / 2 - 0.2])                 // the switch body
+                cube([rt_tact[0] + 0.4, rt_tact[2] + eps, rt_tact[0] + 0.4]);
+            for (sx = [-1, 1], sz = [-1, 1]) translate([sx * rt_tact[3] / 2, rt_switch_y - 1, sz * rt_tact[4] / 2])   // its four legs
                 rotate([-90, 0, 0]) cylinder(d = 1.6, h = 4, $fn = 12);
         }
+        // (your row: an LED between the buttons - its holder tube and its wires go through)
+        for (k = rt_leds(h)) if (k[0] > x0 - 4 && k[0] < x1 + 4)
+            translate([k[0], rt_carrier_y - 1, k[1]]) rotate([-90, 0, 0]) cylinder(d = led_d + 4.2, h = rt_carrier_t + 2, $fn = 24);
         for (p = P) translate([p[0], rt_carrier_y - 1, p[1]]) rotate([-90, 0, 0]) {
             cylinder(d = 3.4, h = rt_carrier_t + 2, $fn = 20);
             translate([0, 0, rt_carrier_t - 1]) cylinder(d = 6.4, h = 3, $fn = 24);      // screw head

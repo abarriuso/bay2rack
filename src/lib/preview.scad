@@ -383,7 +383,7 @@ module buttons_models(w, h, z0, yf) {
         for (k = rt_keys(h)) color(k[2] == "power" ? [0.86, 0.84, 0.78] : PRINT_C) translate([k[0], yf - 1.5, z0 + k[1]])
             rotate([-90, 0, 0]) button_cap(k[2]);
         color(PRINT_C) translate([0, yf + t, z0]) button_carrier(h);
-        for (k = rt_keys(h)) color([0.1, 0.1, 0.11]) translate([k[0] - 6, yf + t + rt_carrier_y, z0 + k[1] - 6]) cube([12, rt_tact[2], 12]);
+        for (k = rt_keys(h)) color([0.1, 0.1, 0.11]) translate([k[0] - rt_tact[0] / 2, yf + t + rt_carrier_y, z0 + k[1] - rt_tact[0] / 2]) cube([rt_tact[0], rt_tact[2], rt_tact[0]]);
         for (k = rt_leds(h)) color(k[2] == "power" ? [0.2, 0.95, 0.4] : k[2] == "hdd" ? [1, 0.55, 0.1] : [1, 0.9, 0.2])
             translate([k[0], yf - led_protrude, z0 + k[1]]) rotate([-90, 0, 0]) {
                 translate([0, 0, led_d / 2]) cylinder(d = led_d, h = led_body - led_d / 2);
@@ -393,7 +393,7 @@ module buttons_models(w, h, z0, yf) {
         for (k = btn_keys(w, h)) translate([k[0], yf, z0 + k[1]]) rotate([90, 0, 0]) {
             color([0.75, 0.77, 0.8]) cylinder(d = btn_metal_d + 3, h = 1.6);                  // the steel ring
             color([0.68, 0.7, 0.73]) cylinder(d = btn_metal_d - 3, h = 2);                    // the push face
-            if (k[2] == "power" && btn_led) color([0.2, 0.55, 1]) translate([0, 0, 1.6]) linear_extrude(0.2)
+            if (k[2] == "power" && btn_has_led) color([0.2, 0.55, 1]) translate([0, 0, 1.6]) linear_extrude(0.2)
                 difference() { circle(d = btn_metal_d - 1.2); circle(d = btn_metal_d - 2.2); }   // its LED ring
         }
         for (k = btn_leds(w, h)) color([0.2, 0.55, 1]) translate([k[0], yf - led_protrude, z0 + k[1]]) rotate([-90, 0, 0]) {
@@ -403,30 +403,49 @@ module buttons_models(w, h, z0, yf) {
     } else mx_models(w, h, z0, yf);
 }
 module mx_models(w, h, z0, yf) {
-    L = btn_layout(w, h);
+    // (your own row: its LEDs where it puts them, each its own ring)
+    L = btn_custom ? [btn_keys(w, h), btn_leds(w, h)] : btn_layout(w, h);
+    st = btn_led_style;
     for (k = L[0]) translate([k[0], 0, z0 + k[1]]) {
         color([0.18, 0.18, 0.2]) translate([-7, yf - 5, -7]) cube([14, 5 + 6, 14]);
         color(k[2] == "power" ? [0.88, 0.89, 0.9] : [0.32, 0.33, 0.36])
             hull() { translate([-9, yf - 6.5, -9]) cube([18, 0.1, 18]); translate([-6.5, yf - 13.5, -6.5]) cube([13, 0.1, 13]); }
     }
     for (k = L[1]) {
-        lc = k[2] == "hdd" ? [0.2, 0.55, 1] : [0.2, 0.95, 0.4];
-        lz = led_style == "halo" ? k[1] - mx_cut / 2 - halo_gap - halo_w / 2 : k[1];
-        if (led_style == "ring")
+        lc = k[2] == "hdd" ? [0.2, 0.55, 1] : k[2] == "turbo" ? [1, 0.9, 0.2] : [0.2, 0.95, 0.4];
+        lz = st == "halo" ? k[1] - mx_cut / 2 - halo_gap - halo_w / 2 : k[1];
+        if (st == "ring")
             color(lc) translate([k[0], yf - led_protrude, z0 + lz]) rotate([-90, 0, 0]) {
                 translate([0, 0, led_d / 2]) cylinder(d = led_d, h = led_body - led_d / 2);
                 translate([0, 0, led_d / 2]) sphere(d = led_d);
             }
-        else if (led_style == "halo")      // lit ring around the key
+        else if (st == "halo")      // lit ring around the key
             color(lc) translate([k[0], yf - 0.15, z0 + k[1]]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(0.2)
                 difference() { square(mx_cut + 2 * (halo_gap + halo_w), center = true); square(mx_cut + 2 * halo_gap, center = true); }
         else
             color(lc) translate([k[0], yf - 0.15, z0 + lz]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(0.2)
-                icon2d(k[2] == "hdd" ? "hdd" : "power", 4.4);
+                icon2d(k[2], 4.4);
     }
 }
 
 // yf = front face of the plate, t = its thickness (the fans sit behind it)
+// the drives of a disk tray: a 3.5in disk (an aluminium lid on a dark body, its board underneath), or two 2.5in
+// drives (dark, a label on top); yb = back face of the plate, z = bottom of the module
+module disk_models(k, yb, z) {
+    S = disk_spec(k);
+    d = S[0];
+    for (zb = disk_zs(k)) translate([-d[0] / 2, yb + disk_gap, z + zb]) {
+        if (k == "hdd") {
+            color([0.16, 0.17, 0.18]) cube([d[0], d[2], d[1] - 2]);
+            color([0.72, 0.74, 0.76]) translate([0.6, 0.6, d[1] - 2 - eps]) cube([d[0] - 1.2, d[2] - 1.2, 2]);
+            color([0.08, 0.3, 0.16]) translate([6, 8, -0.4]) cube([d[0] - 12, d[2] - 30, 0.4 + eps]);
+        } else {
+            color([0.12, 0.12, 0.13]) cube([d[0], d[2], d[1]]);
+            color([0.85, 0.86, 0.88]) translate([8, 12, d[1] - eps]) cube([d[0] - 16, d[2] * 0.55, 0.2]);
+        }
+    }
+}
+
 module fill_devices(type, w, h, z0, yf, t = 3, types = ks_types) {
     if (type == "keystone")
         for (p = ks_layout_of(min(w, 2 * x_in - 1), h, types)) translate([p[0], 0, z0 + p[1]]) jack_model(types[p[3]], yf);
@@ -452,6 +471,7 @@ module rack_contents() for (k = [0 : 1 : len(placed_mods) - 1]) if (preview_item
         else if (m == "uswflex") uswflex_model(yb + 0.2, z + tunnel_z0(dev_c(usw_dims)[1]) + dev_c(usw_dims)[1] / 2);
         else if (m == "ux") ux_model(yb + 0.2, z + tunnel_z0(dev_c(ux_dims)[1]) + dev_c(ux_dims)[1] / 2);
         else if (m == "dev1") dev_model(dev1_dims, yb + 0.2, z + tunnel_z0(dev_c(dev1_dims)[1]) + dev_c(dev1_dims)[1] / 2);
+        else if (m == "hdd" || m == "ssd") disk_models(m, yb, z);
         else if (m == "dev2") dev_model(dev2_dims, yb + 0.2, z + tunnel_z0(dev_c(dev2_dims)[1]) + dev_c(dev2_dims)[1] / 2);
         else if (mod_kind(m) == "kvm") {
             L = kvm_list(mod_items(m));

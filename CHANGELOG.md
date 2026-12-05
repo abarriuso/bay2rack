@@ -5,6 +5,18 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- Button panel, a row of your own: `btn_row` lists it left to right, joined with + - buttons (power, reset,
+  turbo), LEDs (led_power, led_hdd, led_turbo) and vents (vent: the vented stretches share the room the rest
+  leaves) - for every button type; empty keeps the usual row (`btn_count`, `btn_turbo`, `btn_led`), unchanged. The
+  bill of materials counts its buttons and names its LEDs; the retro switch carrier follows its buttons (none
+  without them) and has holes for the LEDs it covers; the kit takes one printed button per button of the row. The
+  web's Button panel step has a switch for it ("Choose the row yourself") and a list per place.
+- Retro buttons on the small four-leg 6 x 6 mm tactile switches of the Arduino kits: `tact_size = 6` (12 x 12 mm
+  stays the default); the carrier's pocket and leg holes take their size. A choice in the Button panel step.
+- Disk trays: `hdd`, a 1U tray for a 3.5in hard disk (`hdd_dims`, SFF-8301), and `ssd`, two 2.5in drives one over
+  the other (`ssd_dims`, SFF-8201), screwed through the side walls at the drives' side holes (6-32 UNC / M3), the
+  connectors to the back, vented in front. In the web's module lists and in Your devices; the bill of materials
+  has their screws and SATA cables.
 - Button panel without LEDs: `btn_led = false` (a switch in the Button panel step) leaves out the LED holes, their
   holder tubes, the halo and the LED lines of the bill of materials, for every button type; a lone power key moves
   to the middle. Footprint, rack holes and key cut-outs stay as they were.

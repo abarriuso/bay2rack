@@ -226,12 +226,16 @@ cover_cable_d = 6.5; // [3:0.5:12]
 /* [Button panel] */
 // Power / reset keys use normal keyboard switches (MX-compatible: 14 mm cut-out, 1.5 mm plate)
 btn_count = 2; // [1:Power only, 2:Power + reset]
+// Your own row, left to right, joined with +: power, reset, turbo (buttons), led_power, led_hdd, led_turbo (LEDs), vent (a vented stretch: the vents share the room the rest leaves). Empty = the usual row from btn_count, btn_turbo and btn_led. E.g. vent+led_power+led_hdd+reset+power
+btn_row = "";
 // mx = keyboard switches + keycaps.  metal = the round metal PC push buttons you buy (anti-vandal, LED ring, nut behind).  retro = 90s PC front: printed buttons on 12 x 12 tactile switches, POWER / HDD LEDs, pinstripes
 btn_type = "mx"; // [mx:Keyboard switch + keycap, metal:Metal PC push button, retro:Retro PC - printed buttons on tactile switches]
 // Mounting hole of the metal push buttons
 btn_metal_d = 16; // [12, 16, 19, 22]
 // Retro: a third button and LED, TURBO
 btn_turbo = false;
+// Retro: the tactile switches under the printed buttons - 12 x 12 mm, or the small four-leg 6 x 6 mm ones of the Arduino kits (6 x 6 x 5)
+tact_size = 12; // [12:12 x 12 mm, 6:6 x 6 mm - Arduino kits]
 // Printed button made by part = button_cap
 btn_cap = "power"; // [power:Power, reset:Reset, turbo:Turbo]
 // MX switch cut-out (14 mm standard; tight or loose switches: a print fit)
@@ -260,10 +264,10 @@ fdc_hole_y = 28.5; // [8:0.05:80]
 fdc_hole_z = 6.35; // [3:0.05:20]
 
 /* [Rack contents] */
-// What goes in the rack, top first (assembly preview and kit): ms105g, kvm, pi, piblade (2U), nkvm, uswflex, ux, dev1, dev2, patch, fan40, fan60 (2U), fan80 (2U), fan92 (3U), fan120 (3U), buttons, vent, blank, cable, label. kvm and pi trays name their boxes after a colon, joined with +: kvm:jet+nano, kvm:nano+nano, pi:pi5, pi:pi4+pi4, piblade:pi5+pi5+pi5, nkvm:side, nkvm:ks
+// What goes in the rack, top first (assembly preview and kit): ms105g, kvm, pi, piblade (2U), nkvm, uswflex, ux, dev1, dev2, hdd, ssd, patch, fan40, fan60 (2U), fan80 (2U), fan92 (3U), fan120 (3U), buttons, vent, blank, cable, label. kvm and pi trays name their boxes after a colon, joined with +: kvm:jet+nano, kvm:nano+nano, pi:pi5, pi:pi4+pi4, piblade:pi5+pi5+pi5, nkvm:side, nkvm:ks
 rack_modules = "ms105g,kvm:jet+nano";
 // Module made by part = rack_module
-module_type = "ms105g"; // [ms105g:Mercusys MS105G switch mount, kvm:KVM over IP tray - 1 to 3 boxes (kvm_boxes), pi:Raspberry Pi tray - 1 or 2 boards flat (pi_boards), piblade:2U Raspberry Pi blades - up to 4 boards on edge (pi_boards), uswflex:UniFi USW-Flex-Mini switch mount, ux:UniFi Express mount, nkvm:NanoKVM bay with lid (nkvm:side standing in a little mountain out of the case - heatsink to the front - plugs at both sides / nkvm:ks inside the case - Ethernet through a keystone), dev1:Your device 1 - dev1_dims, dev2:Your device 2 - dev2_dims, patch:1U keystone patch panel, fan40:1U panel with 40 mm fans, fan60:2U panel with 60 mm fans, fan80:2U panel with an 80 mm fan, fan92:3U panel with a 92 mm fan, fan120:3U panel with a 120 mm fan, vent:1U vented panel, blank:1U blank panel, cable:1U cable pass-through, label:1U engraved label, buttons:1U button panel - power and reset]
+module_type = "ms105g"; // [ms105g:Mercusys MS105G switch mount, kvm:KVM over IP tray - 1 to 3 boxes (kvm_boxes), pi:Raspberry Pi tray - 1 or 2 boards flat (pi_boards), piblade:2U Raspberry Pi blades - up to 4 boards on edge (pi_boards), uswflex:UniFi USW-Flex-Mini switch mount, ux:UniFi Express mount, nkvm:NanoKVM bay with lid (nkvm:side standing in a little mountain out of the case - heatsink to the front - plugs at both sides / nkvm:ks inside the case - Ethernet through a keystone), dev1:Your device 1 - dev1_dims, dev2:Your device 2 - dev2_dims, hdd:3.5in hard disk tray - hdd_dims, ssd:Two 2.5in drives (SSD) one over the other - ssd_dims, patch:1U keystone patch panel, fan40:1U panel with 40 mm fans, fan60:2U panel with 60 mm fans, fan80:2U panel with an 80 mm fan, fan92:3U panel with a 92 mm fan, fan120:3U panel with a 120 mm fan, vent:1U vented panel, blank:1U blank panel, cable:1U cable pass-through, label:1U engraved label, buttons:1U button panel - power and reset]
 
 /* [Device mounts] */
 // Mercusys MS105G 5-port switch, W x H x D from retailer spec sheets (measure yours)
@@ -318,6 +322,12 @@ ux_dims = [98, 30, 98]; // [5:0.1:200]
 dev1_dims = [100, 30, 80]; // [5:0.1:200]
 // Your own device for the dev2 module, W x H x D
 dev2_dims = [60, 25, 60]; // [5:0.1:200]
+
+/* [Disk trays] */
+// 3.5in hard disk of the hdd module, W x H x D (SFF-8301: 101.6 x 26.1 x 147 - measure yours). Screwed through the tray's side walls at its side holes, the connectors to the back
+hdd_dims = [101.6, 26.1, 147]; // [5:0.1:200]
+// 2.5in drives of the ssd module - two, one over the other - W x H x D (SFF-8201: 69.85 x 7 or 9.5 x 100.45; 15 mm for the thick ones)
+ssd_dims = [69.85, 9.5, 100.45]; // [5:0.1:200]
 
 /* [Fans] */
 // Opening in front of the fans: open = plain round hole, hex = hex grille
