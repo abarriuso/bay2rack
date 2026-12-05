@@ -98,12 +98,13 @@ writeFileSync(join(pub, 'llms.txt'), `# Bay2Rack
 writeFileSync(join(pub, 'manifest.webmanifest'), JSON.stringify({
   name: 'Bay2Rack: old PC case to 6" rack',
   short_name: 'Bay2Rack',
-  description: 'Configure the 3D-printed adapter that turns the 5.25" bays of a PC case into a 6" mini rack.',
+  description: 'Configure the 3D-printed adapter that turns the front bays of an old PC case into a 6 inch mini rack.',
   start_url: './',
   scope: './',
   display: 'standalone',
-  background_color: '#000000',
-  theme_color: '#000000',
+  // (the page's own light ground: the page itself sets the bar's colour to its theme - index.html)
+  background_color: '#ffffff',
+  theme_color: '#ffffff',
   icons: [192, 512].map((n) => ({ src: `img/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any maskable' })),
 }, null, 2));
 const engine = JSON.parse(readFileSync(join(wasm, 'package.json'), 'utf8')).version;
@@ -152,7 +153,7 @@ self.addEventListener('fetch', (e) => {
 // picture for link previews (og / twitter, with the picture's size), then straight into the configurator. The share
 // button links to the one in the page's language. (vite.config.js writes the English ones again after the build.)
 const { dict } = await import('../src/strings.js');
-const { EXAMPLES } = await import('../src/examples.js');
+const { EXAMPLES, SLUG } = await import('../src/examples.js');
 const jpegSize = (file) => {
   const b = readFileSync(file);
   for (let i = 2; i + 9 < b.length;) {
@@ -174,8 +175,10 @@ for (const l of ['en', 'es']) {
     const desc = tx('ex_' + k + '_tip');
     const hash = '#' + new URLSearchParams(Object.entries(EXAMPLES[k]).map(([a, b]) => [a, String(b)])).toString();
     const to = `../../${hash}`;                        // m/<k>/ -> the site (or /es/) with the build's settings
-    const here = `${SITE}${l === 'es' ? 'es/' : ''}m/${k}/`;
-    const dir = join(pub, ...(l === 'es' ? ['es'] : []), 'm', k);
+    const here = `${SITE}${l === 'es' ? 'es/' : ''}m/${SLUG[k] ?? k}/`;
+    // (a build renamed: its old address too, for the links shared before)
+    for (const slug of new Set([SLUG[k] ?? k, k])) {
+    const dir = join(pub, ...(l === 'es' ? ['es'] : []), 'm', slug);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'index.html'), `<!doctype html>
 <html lang="${l}">
@@ -183,6 +186,7 @@ for (const l of ['en', 'es']) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4' width='26' height='24' fill='%230a0a0a'/%3E%3Crect x='7' y='9' width='18' height='5' fill='%23d81f12'/%3E%3Crect x='7' y='17' width='18' height='5' fill='%23ffffff'/%3E%3C/svg%3E">
   <meta name="robots" content="noindex">
   <meta name="description" content="${esc(desc)}">
   <meta property="og:type" content="website">
@@ -203,6 +207,7 @@ ${size ? `  <meta property="og:image:width" content="${size[0]}">\n  <meta prope
 <body><p><a href="${esc(to)}">${esc(title)}</a></p></body>
 </html>
 `);
+    }
   }
 }
 

@@ -124,6 +124,10 @@ tc_cz0   = -tc_extra * bay_pitch;                     // cage bottom
 tc_z1    = tc_cz1 + TC[6];
 tc_z0    = tc_z1 - TC_H;
 tc_fd    = ft;                                        // case front depth: frame front is flush with it
+// the case's 3.5in floppy bay, under the 5.25in cage (where the web viewer's case has it), and its printed cover
+// (floppy_covers): its face flush with the case front
+fdc_z0 = tc_cz0 - (bezel_h1 - bay_h) / 2 - 34;
+fdc_y  = fdc_depth - tc_fd;
 TC_COVER = [0.17, 0.17, 0.19];
 TC_METAL = [0.62, 0.64, 0.68, 0.35];
 if (part == "assembly" && case_view == "tower") {
@@ -161,10 +165,11 @@ module tower_case() {
         translate([-fw / 2 - 0.3, -tc_fd - 1, frame_z0 - 0.3]) cube([fw + 0.6, tc_fd + 2, frame_h + 0.6]);
         if (tc_extra > 0) for (k = [1 : tc_extra])
             translate([-bezel_w / 2, -tc_fd - 1, -k * bay_pitch - (bezel_h1 - bay_h) / 2]) cube([bezel_w, tc_fd + 2, bezel_h1]);
+        if (floppy_covers > 0) translate([-fdc_w / 2, -tc_fd - 1, fdc_z0]) cube([fdc_w, tc_fd + 2, fdc_h]);   // the floppy bay
     }
     // front texture: mesh grid or two side intake slits
     yf = -tc_fd - 0.05;
-    mz0 = tc_z0 + 22; mz1 = tc_cz0 - 12;
+    mz0 = tc_z0 + 22; mz1 = (floppy_covers > 0 ? fdc_z0 : tc_cz0) - 12;
     color([0.02, 0.02, 0.03]) if (TC[7] == "mesh") {
         if (mz1 - mz0 > 10) {
             for (z = [mz0 : 5 : mz1]) translate([-TC_W / 2 + 14, yf, z]) cube([TC_W - 28, 0.1, 2.2]);
@@ -388,7 +393,7 @@ module buttons_models(w, h, z0, yf) {
         for (k = btn_keys(w, h)) translate([k[0], yf, z0 + k[1]]) rotate([90, 0, 0]) {
             color([0.75, 0.77, 0.8]) cylinder(d = btn_metal_d + 3, h = 1.6);                  // the steel ring
             color([0.68, 0.7, 0.73]) cylinder(d = btn_metal_d - 3, h = 2);                    // the push face
-            if (k[2] == "power") color([0.2, 0.55, 1]) translate([0, 0, 1.6]) linear_extrude(0.2)
+            if (k[2] == "power" && btn_led) color([0.2, 0.55, 1]) translate([0, 0, 1.6]) linear_extrude(0.2)
                 difference() { circle(d = btn_metal_d - 1.2); circle(d = btn_metal_d - 2.2); }   // its LED ring
         }
         for (k = btn_leds(w, h)) color([0.2, 0.55, 1]) translate([k[0], yf - led_protrude, z0 + k[1]]) rotate([-90, 0, 0]) {
@@ -723,7 +728,9 @@ module parts_echo()
         jstr("front"), ":", [[-pt_x1, pt_y0, pt_z0], [pt_x1, 0, pt_z1]],
         ",", jstr("posts"), ":", [for (s = [-1, 1]) [[s > 0 ? x_in : -fw / 2, pt_y0, pt_z0], [s > 0 ? fw / 2 : -x_in, post_d, pt_z1]]],
         ",", jstr("units"), ":", [for (p = placed_mods) pt_unit(p)],
-        ",", jstr("zones"), ":", [for (zn = zones) pt_zone(zn)], "}}"));
+        ",", jstr("zones"), ":", [for (zn = zones) pt_zone(zn)],
+        ",", jstr("floppy"), ":", floppy_covers > 0 ? [[-fdc_w / 2, -tc_fd - 2 * explode, fdc_z0], [fdc_w / 2, 0, fdc_z0 + fdc_h]] : [],
+        "}}"));
 module scene_echo() {
     parts_echo();
     if (case_view == "tower")
@@ -733,6 +740,7 @@ module scene_echo() {
             ",", jstr("z0"), ":", tc_z0, ",", jstr("z1"), ":", tc_z1, ",", jstr("bays"), ":", TC[5],
             ",", jstr("extra"), ":", tc_extra, ",", jstr("cz0"), ":", tc_cz0, ",", jstr("cz1"), ":", tc_cz1,
             ",", jstr("fd"), ":", tc_fd, ",", jstr("front"), ":", jstr(TC[7]),
+            ",", jstr("floppy"), ":", floppy_covers > 0 ? [-fdc_w / 2, fdc_w / 2, fdc_z0, fdc_z0 + fdc_h] : [],
             ",", jstr("open"), ":", [-fw / 2 - 0.3, fw / 2 + 0.3, frame_z0 - 0.3, frame_z1 + 0.3],
             ",", jstr("bay"), ":", [bay_w, bay_h, bay_pitch, bezel_w, bezel_h1, case_wall_t],
             ",", jstr("window"), ":", jstr(case_window),
@@ -782,6 +790,9 @@ module assembly() {
         if (show_devices) zone_devices();
     }
     if ((pi == "all" || pi == "module") && show_devices) section_cut() rack_contents();
+    // the floppy bay's cover (prints with the fillers)
+    if ((pi == "all" || pi == "filler") && floppy_covers > 0)
+        section_cut() color(PRINT_B) translate([0, fdc_y - 2 * explode, fdc_z0]) floppy_cover();
     if ((pi == "all" || pi == "hardware") && show_hardware) section_cut() hardware();
     if (section == "none") {
         if (web_scene) {

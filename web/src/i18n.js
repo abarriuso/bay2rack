@@ -14,6 +14,8 @@ export function setLang(l) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch { /* private mode */ }
   document.documentElement.lang = l;
+  // (what was last said to a screen reader was in the other language: not left there to be read again)
+  document.getElementById('announce')?.replaceChildren();
   applyI18n();
 }
 

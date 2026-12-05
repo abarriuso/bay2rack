@@ -589,7 +589,11 @@ export function* caseSteps(c) {
     const zb = -k * pitch - (bezelH1 - bayH) / 2;
     holes.push([-bezelW / 2, bezelW / 2, zb, zb + bezelH1]);
   }
-  const meshArea = st.front === 'mesh' ? [-w / 2 + 16, w / 2 - 16, z0 + 26, Math.min(c.cz0 - (c.extra ? 0 : 14), z1 - 60) - 12] : null;
+  // the floppy bay (a sleeper always has one; any case when its printed cover is in the build: c.floppy, from
+  // OpenSCAD, which draws the cover in it)
+  const fdc = c.floppy?.length ? c.floppy : null;
+  const meshArea = st.front === 'mesh' ? [-w / 2 + 16, w / 2 - 16, z0 + 26,
+    Math.min(fdc ? fdc[2] : c.cz0 - (c.extra ? 0 : 14), z1 - 60) - 12] : null;
   if (meshArea && meshArea[3] - meshArea[2] > 40) holes.push(meshArea);
   const frontMat = st.front === 'brushed' ? tiled(MAT.brushed(st.frontColor), 60)
     : st.metal ? tiled(MAT.brushed(st.frontColor), 60) : tiled(MAT.plastic(st.frontColor, 0.42), 40);
@@ -597,15 +601,16 @@ export function* caseSteps(c) {
   // a sleeper front: the floppy bay under the 5.25in bays and a vent grille at the bottom
   const lowBay = -c.extra * pitch - (bezelH1 - bayH) / 2;
   const floppyZ = lowBay - 34;
+  if (fdc) holes.push([fdc[0] - 0.4, fdc[1] + 0.4, fdc[2] - 0.4, fdc[3] + 0.4]);
   if (st.sleeper) {
-    holes.push([-52, 52, floppyZ - 1, floppyZ + 26]);
+    if (!fdc) holes.push([-52, 52, floppyZ - 1, floppyZ + 26]);
     for (let i = 0; i < 9; i++) holes.push([-w / 2 + 34, w / 2 - 34, z0 + 30 + i * 9, z0 + 33.5 + i * 9]);
   }
   yield;
   front.add(frontPanel({ x0: -w / 2, z0: z0 + 2, w, h: h - 2, r: st.sleeper ? 3 : 8 }, holes, -fd, fd + 14, frontMat));
   yield;
   if (st.sleeper) {
-    floppy(front, 0, -fd + 0.8, floppyZ);
+    if (!fdc) floppy(front, 0, -fd + 0.8, floppyZ);
     front.add(box(-w / 2 + 34, 2, z0 + 28, w - 68, 2, 84, MAT.plastic(0x0a0a0a, 0.9)));
     // the controls in a row under the floppy drive, the big power key at its right end; the maker badge plate
     retroControls(front, 0, -fd, floppyZ - 22, false, RETRO_ROW);

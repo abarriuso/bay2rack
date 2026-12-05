@@ -15,6 +15,9 @@ import { sliced, afterFrame } from './state.js';
 import { piecesKnown } from './mesh.js';
 import { takeGL } from './gl-ahead.js';
 import { ViewTools } from './blueprint.js';
+import { t } from './i18n.js';
+
+const MAC = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform ?? '');
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);      // OpenSCAD is Z-up
 const FOV = 30;                                 // the view's angle of view (top to bottom), degrees
@@ -52,6 +55,29 @@ export class Viewer {
     canvas.tabIndex = 0;
     canvas.setAttribute('role', 'img');
     canvas.addEventListener('keydown', (e) => this.onKey(e));
+    // The wheel scrolls the page, not the camera: the view fills most of a desktop screen, and a wheel that zoomed it
+    // kept the page from ever going on (to the builds, the credits). Ctrl / ⌘ + wheel zooms - a trackpad's pinch comes
+    // as a ctrl wheel too - and the wheel alone where the page cannot scroll anyway: the view on the whole screen, a
+    // phone's one-screen configurator. (Listened to before OrbitControls - made below - so it decides each time.)
+    canvas.addEventListener('wheel', (e) => {
+      const html = document.documentElement.classList;
+      const zoom = e.ctrlKey || e.metaKey || html.contains('view-full') || html.contains('locked');
+      const c = this.controls;
+      if (!c) return;
+      c.enableZoom = zoom;
+      // (OrbitControls takes a ctrl wheel for a pinch and makes it 10× stronger: a mouse's ctrl notch, ~100, brought
+      // back to a pinch's size)
+      c.zoomSpeed = e.ctrlKey && (e.deltaMode !== 0 || Math.abs(e.deltaY) >= 40) ? 0.1 : 1;
+      if (!zoom && c.enabled && !this.pinned) this.wheelHint(el);
+    }, { passive: true });
+    // (Ctrl / ⌘ + wheel over the view's own keys and labels - the bar under the build, the legend, the corner - zooms
+    // the build too: the page under the pointer moves on a plain wheel, and the keys are where it often stops; else the
+    // browser zoomed the page, or scrolled it)
+    el.closest('.viewer')?.addEventListener('wheel', (e) => {
+      if (e.target === canvas || !(e.ctrlKey || e.metaKey) || !this.controls?.enabled || this.pinned) return;
+      e.preventDefault();
+      canvas.dispatchEvent(new WheelEvent('wheel', e));
+    }, { passive: false });
 
     this.scene = new THREE.Scene();
     this.lit = false;                                     // (the studio's light: light(), apart - it takes a while)
@@ -514,6 +540,21 @@ export class Viewer {
     }
   }
 
+  // A wheel over the view goes to the page: a word over it, for a moment, says how it zooms (Ctrl / ⌘ + wheel)
+  wheelHint(el) {
+    let n = this.hintEl;
+    if (!n) {
+      n = this.hintEl = document.createElement('div');
+      n.className = 'wheel-hint';
+      n.setAttribute('aria-hidden', 'true');
+    }
+    if (n.parentElement !== el) el.append(n);
+    n.textContent = t('wheel_zoom', { k: MAC ? '⌘' : 'Ctrl' });
+    n.classList.add('on');
+    clearTimeout(this.hintT);
+    this.hintT = setTimeout(() => n.classList.remove('on'), 1400);
+  }
+
   // The camera's reach: never under the floor (a finger up the view of a phone took it there in one swipe), never so
   // far that the build is a dot or gone (a wheel that went on after the page stopped), never inside a part. Off while
   // the film has the camera (assemble.js: its own way goes from right above the table, and further back).
@@ -627,6 +668,7 @@ export class Viewer {
       } else if (what === 'unit' && p.units?.[i]) out.push(p.units[i][1]);
       else if (what === 'zones') out.push(...(p.zones ?? []));
       else if (what === 'zone' && p.zones?.[i]) out.push(p.zones[i]);
+      else if (what === 'floppy' && p.floppy?.length) out.push(p.floppy);         // the floppy bay's cover
     }
     return out;
   }

@@ -55,6 +55,7 @@ export function stepTarget(key, v = S.values) {
     case 'buttons': return where((f) => f === 'buttons', (m) => m === 'buttons');
     case 'label': return where((f) => f === 'label', (m) => modKind(m) === 'label');
     case 'vent': return where((f) => f === 'vent', (m) => m === 'vent');
+    case 'floppy': return S.values.floppy_covers > 0 ? ['floppy'] : null;
     case 'screw': return ['posts'];
     default: return null;                                // the fits, multicolour, colour, the view: nothing to point at
   }
@@ -154,8 +155,15 @@ export function renderSteps() {
   if (fills.includes('keystone') || mods.includes('patch')) add('ports', portsEditor(6));
   if (fills.includes('buttons') || mods.includes('buttons')) add('buttons', buttonsEditor());
   if (fills.includes('label') || mods.some((m) => modKind(m) === 'label')) add('label', labelEditor(fills.includes('label') || mods.includes('label')));
-  if (fills.includes('vent') || mods.includes('vent'))
+  const ventShown = fills.includes('vent') || mods.includes('vent');
+  if (ventShown)
     add('vent', segmented('vent_style', ['slots', 'louvres', 'hex', 'dots'], (x) => t('vent_' + x)), sliderRow('vent_margin', t('vent_margin')));
+  // the narrow 3.5in floppy bays: a perforated cover for each (its vents: the vented panel's pattern, chosen here when
+  // the build has no vented panel)
+  fold('floppy', v.floppy_covers > 0 ? t(v.floppy_covers > 1 ? 'floppy_ns' : 'floppy_n', { n: v.floppy_covers }) : t('floppy_none'),
+    segmented('floppy_covers', [0, 1, 2, 3, 4], (x) => (x ? String(x) : t('floppy_none'))),
+    v.floppy_covers > 0 && !ventShown ? segmented('vent_style', ['slots', 'louvres', 'hex', 'dots'], (x) => t('vent_' + x)) : null,
+    h('small', { className: 'hint', textContent: t('floppy_hint') }));
   // 3. making it: screws, and the fits to tune after printing the test pieces
   group('make');
   // (a panel-only front cut into the frame has no rack screws)

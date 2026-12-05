@@ -91,7 +91,8 @@ code { font-family: var(--f-mono); font-size: .78em; font-stretch: 87.5%; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 .ico { display: inline-flex; }
 .ico svg { width: 100%; height: 100%; }
-.skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--tape); color: var(--tape-ink); padding: 8px 12px; }
+/* (fixed: reached by the keyboard from the foot of the page too, it is on screen there) */
+.skip { position: fixed; left: -999px; top: 8px; z-index: 50; background: var(--tape); color: var(--tape-ink); padding: 8px 12px; }
 .skip:focus { left: 8px; }
 
 /* a small label on a picture (how many units a build takes) */
@@ -734,6 +735,18 @@ button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 900px) and (min-aspect-ratio: 501/400) {
   .workbench { --panel-w: clamp(240px, 38vw, 340px); }
   .panel { padding-inline: var(--s-3); }
+}
+/* a phone on its side (short and wide): the 3D view is a low strip - its keys in one row at its foot, the cable key
+   and the case's name away and the done render not said (as on a phone upright), so the build is what is seen */
+@media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+  .floatbar { gap: 4px; left: 8px; right: 8px; bottom: 8px; flex-wrap: nowrap; }
+  .floatbar .status.ok { display: none; }
+  .floatbar .status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .floatbar .pill { padding: 5px 8px; font-size: 12px; }
+  .status { font-size: 12px; padding: 6px 8px; }
+  .viewer .legend, .case-name { display: none; }
+  .warn-badge .badge-words { display: none; }
+  .warn-badge .badge-n { display: inline; }
 }
 /* ------------------------------------------------------------ phone */
 @media (max-width: 760px) {

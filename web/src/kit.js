@@ -60,6 +60,8 @@ export function kitList(v, withTests = $('#withTests').checked) {
       files.push({ name: `button-${cap}.stl`, qty: btnSets, part: { part: 'button_cap', btn_cap: cap } });
     files.push({ name: 'button-carrier.stl', qty: btnSets, part: { part: 'button_carrier' } });
   }
+  // the perforated covers of the floppy bays (the same piece for each)
+  if (v.floppy_covers > 0) files.push({ name: 'floppy-cover.stl', qty: v.floppy_covers, part: { part: 'floppy_cover' } });
   if (v.rear_slots) for (const k of ['lan', 'power'])
     files.push({ name: `pci-bracket-${k}.stl`, qty: 1, part: { part: 'pci_bracket', pci_kind: k } });
   // covers only for the patch panels whose ports fit (the model leaves the others out), each with its own ports
