@@ -56,14 +56,41 @@ function mkdirs(FS, path) {
   }
 }
 
+// (the engine's own lines that say nothing to anyone: it has no translations in the browser, and says so every run)
+const NOISE = /^Could not initialize localization /;
+const keep = (logs, s) => { if (!NOISE.test(s)) logs.push(s); };
+
+// A binary STL's triangles folded flat by its own number format: the engine works in doubles, the file keeps floats,
+// and two corners a hair apart become the same point - a triangle with no area, and an edge three faces share (a
+// slicer calls the piece broken). Those triangles are dropped: the solid is closed without them.
+function tidyStl(b) {
+  if (b.length < 84) return b;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const n = dv.getUint32(80, true);
+  if (84 + n * 50 !== b.length) return b;
+  const f = (o) => dv.getFloat32(o, true);
+  const same = (o, p) => f(o) === f(p) && f(o + 4) === f(p + 4) && f(o + 8) === f(p + 8);
+  const keep = [];
+  for (let i = 0; i < n; i++) {
+    const o = 84 + i * 50 + 12;
+    if (!same(o, o + 12) && !same(o + 12, o + 24) && !same(o, o + 24)) keep.push(i);
+  }
+  if (keep.length === n) return b;
+  const t = new Uint8Array(84 + keep.length * 50);
+  t.set(b.subarray(0, 80));
+  new DataView(t.buffer).setUint32(80, keep.length, true);
+  keep.forEach((i, k) => t.set(b.subarray(84 + i * 50, 134 + i * 50), 84 + k * 50));
+  return t;
+}
+
 async function run({ id, defines, out }) {
   const ctx = await ready;
   const logs = [];
   const t0 = performance.now();
   const inst = await ctx.OpenSCAD({
     noInitialRun: true,
-    print: (s) => logs.push(s),
-    printErr: (s) => logs.push(s),
+    print: (s) => keep(logs, s),
+    printErr: (s) => keep(logs, s),
     instantiateWasm(imports, done) {
       WebAssembly.instantiate(ctx.wasm, imports).then((i) => done(i));
       return {};
@@ -88,6 +115,7 @@ async function run({ id, defines, out }) {
   }
   let data = null;
   try { data = FS.readFile('/out/' + out); } catch { /* no output */ }
+  if (data && out.endsWith('.stl')) data = tidyStl(data);
   const ok = !!data && data.length > 0;
   self.postMessage({ type: 'result', id, ok, code, logs, ms: performance.now() - t0, data },
                    ok ? [data.buffer] : []);

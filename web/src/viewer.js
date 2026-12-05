@@ -70,6 +70,14 @@ export class Viewer {
       c.zoomSpeed = e.ctrlKey && (e.deltaMode !== 0 || Math.abs(e.deltaY) >= 40) ? 0.1 : 1;
       if (!zoom && c.enabled && !this.pinned) this.wheelHint(el);
     }, { passive: true });
+    // (Ctrl / ⌘ + wheel over the view's own keys and labels - the bar under the build, the legend, the corner - zooms
+    // the build too: the page under the pointer moves on a plain wheel, and the keys are where it often stops; else the
+    // browser zoomed the page, or scrolled it)
+    el.closest('.viewer')?.addEventListener('wheel', (e) => {
+      if (e.target === canvas || !(e.ctrlKey || e.metaKey) || !this.controls?.enabled || this.pinned) return;
+      e.preventDefault();
+      canvas.dispatchEvent(new WheelEvent('wheel', e));
+    }, { passive: false });
 
     this.scene = new THREE.Scene();
     this.lit = false;                                     // (the studio's light: light(), apart - it takes a while)

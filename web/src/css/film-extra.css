@@ -120,7 +120,8 @@
 .film.rolling .film-skip, .film:is(.rolling, .closing):not(.merged) .film-sound { opacity: 1; visibility: visible; transition-delay: 0s; }
 .film-skip:hover, .film-skip:focus-visible, .film:not(.merged) .film-sound:is(:hover, :focus-visible) { color: var(--ink); opacity: 1; visibility: visible; transition-delay: 0s; }
 :is(.film-skip, .film-sound):is(:hover, :focus-visible) span:first-child { border-color: currentColor; }
-:is(.film-skip, .film-sound):focus-visible { outline-offset: 4px; }
+/* (the keyboard on one: on screen at once, not fading in under the focus ring) */
+:is(.film-skip, .film-sound):focus-visible { outline-offset: 4px; transition: none; }
 .film.plain .film-keys { display: none; }
 @media (max-aspect-ratio: 4/3) { .film-keys { bottom: auto; top: var(--s-2); } }
 

@@ -4,7 +4,7 @@
 import './css/share-finish.css';
 import { t, lang } from './i18n.js';
 import { BASE, SITE, $, h, S, CALM } from './state.js';
-import { EXAMPLES } from './examples.js';
+import { EXAMPLES, SLUG } from './examples.js';
 import { hashString, shortHash } from './hash.js';
 import { calc } from './model.js';
 import { kitList } from './kit.js';
@@ -65,7 +65,7 @@ export const closeButton = (close) => h('button', { type: 'button', className: '
 // a ready-made build has its own page (its picture in link previews, in the page's language); anything else, the short link
 export function shareUrl() {
   const ex = Object.keys(EXAMPLES).find((k) => hashString({ ...S.defaults, ...EXAMPLES[k] }) === hashString());
-  return ex ? `${BASE}${lang === 'es' ? 'es/' : ''}m/${ex}/` : location.href.split('#')[0] + shortHash();
+  return ex ? `${BASE}${lang === 'es' ? 'es/' : ''}m/${SLUG[ex] ?? ex}/` : location.href.split('#')[0] + shortHash();
 }
 
 // ---------------------------------------------------------------- the 3D picture

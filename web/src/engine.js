@@ -58,7 +58,8 @@ export function onEngine({ data: m }) {
   if (m.type === 'ready') {
     shared = m.shared ?? null;
     S.engine = 'ready';
-    setStatus(t('ready'), 'ok', true);
+    // (a build already on screen - made ahead - keeps its line, "Rendered in 1.6 s": the engine's coming is only said)
+    if ($('#status').classList.contains('ok')) announce(t('ready')); else setStatus(t('ready'), 'ok', true);
     if (S.wantRender) render();
   } else if (m.type === 'error') {
     S.engine = 'error';

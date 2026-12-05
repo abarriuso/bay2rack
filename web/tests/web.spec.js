@@ -451,6 +451,9 @@ test('the kit downloads with every piece', async ({ page }) => {
   await rendered(page);
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 420_000 }), page.locator('#kitBar').click()]);
   expect(download.suggestedFilename()).toMatch(/^bay2rack-kit-4bay\.zip$/);
+  // (the file all there before the test ends: a context closed with a download still coming takes the browser down,
+  // and the next test with it)
+  expect(await download.path()).toBeTruthy();
   await expect(page.locator('#status')).toHaveText(/Kit ready: \d+ files/);
 });
 

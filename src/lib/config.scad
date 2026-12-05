@@ -318,7 +318,8 @@ if (rack_fixing == "heatset" && T_post < R[3] + 1)
     echo("WARNING: posts too shallow for these heat-set inserts - raise post_d");
 if (rack_screw_head == "countersunk" && (head_dims("countersunk", R[8])[0] + 0.4 - R[0]) / 2 > min(filler_t, panel_t))
     echo("WARNING: countersunk heads are deeper than the filler/panel thickness");
-if (frame_h > 250)
+// (180 mm: the smallest bed most printers have - a 5-bay adapter is 214 mm tall)
+if (max(fw, frame_h) > 180)
     echo(str("NOTE: the adapter lies ", round(fw), " x ", round(frame_h * 10) / 10, " mm on the bed - check your printer takes it"));
 if (max(bay_ys) + boss_d / 2 + 2 > sleeve_depth)
     echo("WARNING: bay screw holes are deeper than the sleeve - raise sleeve_depth");

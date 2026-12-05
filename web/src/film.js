@@ -113,6 +113,8 @@ export async function startFilm(pageReady = Promise.resolve()) {
       if (back.built) $('#configurator')?.scrollIntoView({ behavior: 'instant' });
       else scrollTo({ top: back.y, behavior: 'instant' });
     });
+    // (a link with a build in it - shared, or a build's own page: the configurator with it, not the film's top)
+    else if (/=/.test(location.hash)) pageReady.then(() => $('#configurator')?.scrollIntoView({ behavior: 'instant' }));
     const mo = new MutationObserver(() => showStill('960'));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return mo;
@@ -210,6 +212,10 @@ export async function startFilm(pageReady = Promise.resolve()) {
   const inflight = new Set();
   // each text of the page and the frames it belongs to (film.json has them, in the order of the page)
   const beats = [...root.querySelectorAll('.beat')].map((el, i) => ({ el, from: meta.beats[i]?.from ?? 0, to: meta.beats[i]?.to ?? 0, on: el.classList.contains('on') }));
+  // (the links of a text not on screen are out of the keyboard's way: a Tab from the first text's keys goes on to the
+  // configurator, not down the film to the last text's key)
+  const reach = (b) => { for (const a of b.el.querySelectorAll('a, button')) a.tabIndex = b.on ? 0 : -1; };
+  beats.forEach(reach);
   const bar = $('#filmBar');
   const stage = root.querySelector('.film-stage');
 
@@ -604,7 +610,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
     // only what changed is written: no style work for the page while the texts stay as they are
     for (const b of beats) {
       const on = frame >= b.from && frame <= b.to + 0.999;
-      if (on !== b.on) { b.on = on; b.el.classList.toggle('on', on); }
+      if (on !== b.on) { b.on = on; b.el.classList.toggle('on', on); reach(b); }
     }
     if (bar) bar.style.transform = `scaleX(${(cur / last).toFixed(4)})`;
     // past the first text (it has its own keys) and before the coda: the key that skips the film
@@ -1354,8 +1360,6 @@ export async function startFilm(pageReady = Promise.resolve()) {
   function take(v0, boost = 1, done = null) {
     if (drive || touching || !drivable() || sy >= endY() - 1) return false;
     clearTimeout(steerT);
-    // (taken from a ride's run down the film - ride: on at its speed, and the ride's end is this one's)
-    if (auto?.ride) { done ??= auto.ride; boost = Math.max(boost, RIDE); }
     auto = null;
     // its braking: enough to stop by the end from the speed it is taken at (a fling late in the build brakes harder,
     // but from its own speed - never a jump down)
@@ -1367,44 +1371,6 @@ export async function startFilm(pageReady = Promise.resolve()) {
     addEventListener('wheel', wheelOn, { passive: false });
     requestAnimationFrame(driveOn);
     return true;
-  }
-  // "Configure yours": the film runs on to the build at a quick pace, the build plays itself to the end, and the
-  // configurator has the keyboard there. (Without motion, or the build not there in a few seconds: straight to it.)
-  const RIDE = 1.6;                                       // (the build's pace on a ride: a little quicker)
-  function ride(done) {
-    if (CALM.matches || merged || (failed && LIVE)) { toConfigurator(); done(); return; }
-    if (!LIVE) {
-      // (the film runs on to its end - the PC built in it - and the configurator has the keyboard there)
-      const end = endY();
-      if (scrollY >= end - 2) { toConfigurator(); done(); return; }
-      glide(end, Math.min(5000, 900 + (end - scrollY) / innerHeight * 700));
-      auto.free = true;
-      auto.ride = done;
-      auto.done = () => { toConfigurator(); done(); };
-      return;
-    }
-    // (the 3D view started now, its files coming while the film runs; not ready by the end of the film, it waits on
-    // the film's last picture - a still one - not halfway into the build)
-    early();
-    const from = filmTop - stick + span + close + (assembly ? assembly.fade * asm : 0);
-    const build = () => {
-      const t0 = performance.now();
-      const wait = () => {
-        if (auto || touching) return;                       // (taken back meanwhile)
-        if (take(0, RIDE, done)) return;
-        if (merged || scrollY >= endY() - 1) { done(); return; }
-        if (failed || performance.now() - t0 > 6000) { toConfigurator(); done(); return; }
-        requestAnimationFrame(wait);
-      };
-      wait();
-    };
-    if (scrollY < from - 2) {
-      // (the film at a pace its texts can still be read at: some four seconds from the top, less from further on)
-      glide(from, Math.min(5000, 900 + (from - scrollY) / innerHeight * 700));
-      auto.free = true;
-      auto.ride = done;
-      auto.done = build;
-    } else build();
   }
   function release() {
     if (!drive) return;
@@ -1494,9 +1460,11 @@ export async function startFilm(pageReady = Promise.resolve()) {
     setSound(true);
     setTimeout(() => softly(0.6, () => sfx.snap(0, 1)), 80);
   });
-  // "Configure yours", the key that skips the film: the page goes on to where the film has given way
-  for (const a of root.querySelectorAll('a[href="#configurator"], .film-skip')) a.addEventListener('click', (e) => {
+  // "Configure yours", the key that skips the film (and the header's key, the link that skips to the configurator, from
+  // above it): the page goes on to where the film has given way
+  for (const a of document.querySelectorAll('a[href="#configurator"]')) a.addEventListener('click', (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!root.contains(a) && scrollY >= endY() - 1) return;   // (from under it: the page's own way up - main.js)
     e.preventDefault();
     e.stopPropagation();
     const wb = $('#configurator');
@@ -1504,8 +1472,9 @@ export async function startFilm(pageReady = Promise.resolve()) {
       if (!wb.matches('[tabindex]')) wb.setAttribute('tabindex', '-1');
       wb.focus({ preventScroll: true });
     };
-    // (the key that skips the film skips it; "Configure yours" plays the rest of it - ride)
-    if (a.classList.contains('film-skip')) { toConfigurator(); focus(); } else ride(focus);
+    // (straight there, both: a visitor who asks for the configurator has it at once, not after the rest of the film)
+    toConfigurator();
+    focus();
   });
 
   // (all of the film set up: it starts - a page opened further down starts the engine at once, see measure())
@@ -1612,6 +1581,12 @@ export async function startFilm(pageReady = Promise.resolve()) {
       for (const ev of evs) addEventListener(ev, stop, { passive: true });
       setTimeout(stop, 4000);
     }
+  } else if (/=/.test(location.hash)) {
+    // a link with a build in it (shared, or a build's own page): the page opens at the configurator with it, the film
+    // above it skipped - laid out first, the configurator and the builds under the film give the page its length
+    await pageReady;
+    geometry();
+    toConfigurator();
   }
   let placeT = 0;
   const keepPlace = () => {
