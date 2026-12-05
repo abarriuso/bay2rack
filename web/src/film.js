@@ -1070,6 +1070,9 @@ export async function startFilm(pageReady = Promise.resolve()) {
   const onCatchWheel = (e) => {
     if (e.ctrlKey) return;                                  // (a pinch: the browser's zoom)
     if (e.deltaY <= 0) { uncatch(); return; }
+    // (never for long: a wheel that never pauses - a trackpad's glide, a wheel spun on - is let go after CATCH_MS too;
+    // arrive() only checks it on a scroll, and the wheel held here makes none)
+    if (performance.now() > catchEnd) { uncatch(); return; }
     e.preventDefault();
     e.stopPropagation();                                    // (not the 3D view's zoom either)
     catchQuiet();
