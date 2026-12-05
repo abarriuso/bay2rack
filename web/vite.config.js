@@ -14,7 +14,7 @@ const TYPES = { '.scad': 'text/plain', '.json': 'application/json', '.stl': 'mod
 const liveRepoFiles = () => ({
   name: 'bay2rack-live-files',
   configureServer(server) {
-    for (const [url, dir] of [['/scad/', 'src'], ['/stl/', 'stl'], ['/img/gallery/', 'docs/gallery'], ['/scroll/', 'docs/scroll']]) {
+    for (const [url, dir] of [['/scad/', 'src'], ['/stl/', 'stl'], ['/img/gallery/', 'docs/gallery'], ['/img/builds/', 'docs/builds'], ['/scroll/', 'docs/scroll']]) {
       server.middlewares.use(url, (req, res, next) => {
         const file = normalize(join(repo, dir, decodeURIComponent(req.url.split('?')[0])));
         if (!file.startsWith(join(repo, dir) + sep) || !existsSync(file) || !statSync(file).isFile()) return next();
@@ -126,7 +126,9 @@ function spanish(html) {
     .replace(/(<a\b[^>]*?)\bhref="[^"]*"([^>]*\bdata-href-es="([^"]+)")/g, '$1href="$3"$2')
     .replace(/("description":\s*")[^"]*(")/, `$1${es.page_desc.replace(/"/g, '\\"')}$2`)
     // one folder down: the relative addresses go up one
-    .replace(/\b(src|href|poster)="(?!https?:|#|data:|mailto:|\/)([^"]*)"/g, '$1="../$2"');
+    .replace(/\b(src|href|poster)="(?!https?:|#|data:|mailto:|\/)([^"]*)"/g, '$1="../$2"')
+    .replace(/\bsrcset="([^"]*)"/g, (m, set) => `srcset="${set.split(',').map((c) => c.trim())
+      .map((c) => (/^(https?:|data:|\/)/.test(c) ? c : '../' + c)).join(', ')}"`);
 }
 const extraPages = () => {
   let outDir = 'dist';

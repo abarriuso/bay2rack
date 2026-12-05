@@ -5,6 +5,8 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- Web: Real builds, under the gallery: four photos of builds by other people (`docs/builds`, a 640 px copy and the
+  full size), with a short line each in English and Spanish. The Spanish page takes the photos' `srcset` one folder up.
 - Button panel, a row of your own: `btn_row` lists it left to right, joined with + - buttons (power, reset,
   turbo), LEDs (led_power, led_hdd, led_turbo) and vents (vent: the vented stretches share the room the rest
   leaves) - for every button type; empty keeps the usual row (`btn_count`, `btn_turbo`, `btn_led`), unchanged. The
