@@ -24,6 +24,7 @@ copy(join(wasm, 'LICENSES'), 'openscad/LICENSES');
 copy(join(repo, 'docs', 'img', 'og.jpg'), 'img/og.jpg');
 for (const n of [192, 512]) copy(join(repo, 'docs', 'img', `icon-${n}.png`), `img/icon-${n}.png`);
 if (existsSync(join(repo, 'docs', 'gallery'))) copy(join(repo, 'docs', 'gallery'), 'img/gallery');
+if (existsSync(join(repo, 'docs', 'builds'))) copy(join(repo, 'docs', 'builds'), 'img/builds');   // (photos of real builds)
 // the scroll film: its frames (scripts/blender/scroll_encode.py) and what frames each text belongs to
 const first = /^first\./;
 if (existsSync(join(repo, 'docs', 'scroll')))
