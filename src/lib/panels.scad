@@ -456,24 +456,30 @@ module dev_mount(dims) {
 }
 
 // ---------------------------------------------------------------------
-//  Disk trays (1U): a 3.5in hard disk, or two 2.5in drives (SSD) one over the other. A floor and two side
-//  walls behind a vented plate; the drive's face (the end without connectors) towards the plate, its
-//  connectors to the back - into the case, where the SATA cables are. Screwed through the walls into the
-//  drive's own side holes (SFF-8301 / SFF-8201). Prints front face down, like the other modules: the floor
-//  and the walls stand up, the screw holes go across them.
+//  Disk trays (1U): a 3.5in hard disk, or two 2.5in drives (SSD) one over the other. A closed tube - floor,
+//  walls and roof - behind a vented plate, the drive's face (the end without connectors) towards the plate, its
+//  connectors to the back, into the case, where the SATA cables are. The tube hangs the drive 100-150 mm
+//  behind the plate: closed on four sides, with buttresses at the plate above, below and beside it, it does
+//  not bend under a disk (an open U did). Screwed through the walls into the drive's own side holes
+//  (SFF-8301 / SFF-8201). Prints front face down, like the other modules: the tube stands up, its roof and
+//  floor are walls on the bed, no bridges; the screw holes go across the walls.
 // ---------------------------------------------------------------------
 // [W x H x D, side holes from the drive face, their height above its bottom, screw clearance, wall, drives, gap
 //  between them]
 function disk_spec(k) = k == "hdd" ? [hdd_dims, [28.5, 130.1], 6.35, 3.9, 3, 1, 0]
                                    : [ssd_dims, [14, 90.6], 3, 3.4, 2.5, 2, 3];
 disk_gap = 1.5;                                       // the drive's face to the plate
-disk_floor = 2.4;
+disk_floor = 2.4;                                     // floor and roof
+disk_rib = 30;                                        // the buttresses' reach along the tube
 function disk_c(k) = let(S = disk_spec(k)) [S[0][0] + mount_clear, S[5] * S[0][1] + (S[5] - 1) * S[6], S[0][2]];
-// bottom of each drive, over the plate's bottom: the stack centred in the 1U plate
-function disk_zs(k) = let(S = disk_spec(k), c = disk_c(k), z0 = max(disk_floor + 0.8, (U - 0.79 - c[1]) / 2))
+// bottom of each drive, over the plate's bottom: the stack (with the roof's clearance) centred in the 1U plate
+function disk_zs(k) = let(S = disk_spec(k), c = disk_c(k),
+                          z0 = max(disk_floor + 0.8, (U - 0.79 - c[1] - mount_clear) / 2))
     [for (i = [0 : S[5] - 1]) z0 + i * (S[0][1] + S[6])];
+// the roof's underside, and its top
+function disk_roof(k) = let(S = disk_spec(k), zs = disk_zs(k)) zs[len(zs) - 1] + S[0][1] + mount_clear;
 function disk_fits(k) = let(S = disk_spec(k), c = disk_c(k))
-    c[0] + 2 * S[4] <= 2 * x_in - 1 && disk_zs(k)[0] + c[1] <= U - 0.79 + 0.01;
+    c[0] + 2 * S[4] <= 2 * x_in - 1 && disk_roof(k) + disk_floor <= U - 0.79 + 0.01;
 module disk_mount(k) {
     S = disk_spec(k);
     d = S[0];
@@ -481,28 +487,44 @@ module disk_mount(k) {
     wall = S[4];
     zs = disk_zs(k);
     zf = zs[0] - disk_floor;                          // floor bottom
-    top = zs[len(zs) - 1] + d[1];                     // top of the last drive
+    zr = disk_roof(k);                                // roof underside
+    zt = zr + disk_floor;                             // roof top
     L = disk_gap + d[2];
+    xo = c[0] / 2 + wall;                             // the walls' outer faces
+    side = max(0, min(8, x_in - 0.5 - xo));           // the side buttresses' reach, inside the rack opening
     if (!disk_fits(k)) echo(str("WARNING: the ", k == "hdd" ? "3.5in disk" : "2.5in drives", " do not fit in a 1U tray - check ",
                                 k == "hdd" ? "hdd_dims" : "ssd_dims"));
     difference() {
         union() {
             plate(panel_w, U - 0.79, panel_t, 0.6);
-            translate([-c[0] / 2 - wall, -eps, zf]) cube([c[0] + 2 * wall, L, disk_floor + eps]);
-            for (s = [-1, 1]) translate([s * (c[0] / 2 + wall / 2) - wall / 2, -eps, zf]) cube([wall, L, top - zf]);
-            // gussets where the walls meet the plate: the tray hangs 100-150 mm behind it
-            for (s = [-1, 1]) translate([s * (c[0] / 2 + wall / 2) - wall / 2, 0, 0])
-                multmatrix(YZ) linear_extrude(wall) polygon([[-eps, zf], [14, zf], [-eps, zf + 14]]);
+            // the tube
+            difference() {
+                translate([-xo, -eps, zf]) cube([2 * xo, L, zt - zf]);
+                translate([-c[0] / 2, -1, zs[0]]) cube([c[0], L + 2, zr - zs[0]]);
+            }
+            // buttresses at the plate: under the floor and over the roof (the disk's weight pulls the roof's
+            // joint open and presses the floor's), and beside the walls
+            for (x = [-xo + wall / 2, -c[0] / 6, c[0] / 6, xo - wall / 2]) translate([x - wall / 2, 0, 0]) {
+                multmatrix(YZ) linear_extrude(wall) polygon([[-eps, zf + eps], [-eps, 0.8], [disk_rib * 0.6, zf + eps]]);
+                multmatrix(YZ) linear_extrude(wall) polygon([[-eps, zt - eps], [-eps, U - 0.79 - 0.8], [disk_rib, zt - eps]]);
+            }
+            if (side > 1) for (s = [-1, 1], z = [zf, zt - wall]) translate([s * xo, 0, z])
+                linear_extrude(wall) polygon(s > 0 ? [[-eps, -eps], [side, -eps], [-eps, disk_rib]] : [[eps, -eps], [-side, -eps], [eps, disk_rib]]);
         }
         panel_holes(panel_zs(1), panel_t, panel_hole_slot);
-        // the vented face: air through the plate along the drives
-        translate([0, 0, zs[0]]) vent_cut(c[0] - 6 + 2 * vent_margin, top - zs[0], panel_t);
+        // the vented face: air through the plate along the drives, a bay's outline round it
+        translate([0, 0, zs[0]]) vent_cut(c[0] - 6 + 2 * vent_margin, zr - zs[0], panel_t);
+        translate([0, -eps, (zf + zt) / 2]) rotate([-90, 0, 0]) linear_extrude(0.6) difference() {
+            square([2 * xo + 6, zt - zf + 6], center = true);
+            square([2 * xo + 4.4, zt - zf + 4.4], center = true);
+        }
         // the screw holes, across the walls at the drive's side holes
         for (z = zs, y = S[1]) translate([0, disk_gap + y, z + S[2]]) rotate([0, 90, 0])
-            cylinder(d = S[3], h = c[0] + 2 * wall + 2, center = true, $fn = 20);
-        // floor slots along the depth: air under the drive, less plastic
+            cylinder(d = S[3], h = 2 * xo + 2, center = true, $fn = 20);
+        // windows along the floor and the roof: air past the drives, less plastic; a solid band at each end
         n = max(1, floor((c[0] - 16) / 14));
-        for (i = [0 : n - 1]) translate([-(n - 1) * 7 + i * 14 - 3, 18, zf - 1]) cube([6, max(4, L - 36), disk_floor + 2]);
+        for (i = [0 : n - 1], z = [zf - 1, zr - 1]) translate([-(n - 1) * 7 + i * 14 - 3, disk_rib + 4, z])
+            cube([6, max(4, L - disk_rib - 16), disk_floor + 2]);
     }
 }
 
