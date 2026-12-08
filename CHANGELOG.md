@@ -5,6 +5,12 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- Ready-made STLs, MakerWorld package and print profiles up to date: the disk trays (`hdd`, `ssd`), a button panel
+  with one key and no LEDs, the cable pass-through, the NanoKVM Lite bay inside the case (module + lid) and the
+  perforated floppy-bay cover are in `stl/`; the MakerWorld package takes every rack module, the bezels, the floppy
+  cover and every test piece, with the film's 2K frames as its pictures, and a third print profile (bezels and the
+  floppy cover). The README shows the site's film and the new pieces; the old README film (its GIF, its stills and
+  `scripts/blender/encode.py`) is gone.
 - Button panel, a row of your own: `btn_row` lists it left to right, joined with + - buttons (power, reset,
   turbo), LEDs (led_power, led_hdd, led_turbo) and vents (vent: the vented stretches share the room the rest
   leaves) - for every button type; empty keeps the usual row (`btn_count`, `btn_turbo`, `btn_led`), unchanged. The

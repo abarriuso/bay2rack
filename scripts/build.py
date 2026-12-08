@@ -37,10 +37,10 @@ FAMILIES = {
     "bezel-flush": "Exact 5.25in drive bezel, flush with the case front, patch panel cut into the bezel.",
     "bezel-overhang": "Exact 5.25in drive bezel, N U of rack panels overlapping the case front.",
     "panels": "Standalone 6in rack panels for any 6in rack.",
-    "modules": "Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 mm 1U, 60 / 80 mm 2U, 92 / 120 mm 3U), patch and button panels.",
+    "modules": "Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 mm 1U, 60 / 80 mm 2U, 92 / 120 mm 3U), patch, button and cable panels, 3.5in and 2.5in disk trays, a NanoKVM Lite bay.",
     "bezels": "Bezels for the other PCs, no rack (fit = panel): button panel, vents, 80 or 120 mm fan.",
     "rear": "Printed brackets for two PCI slots: the network cables and the power cable leave the case through them.",
-    "covers": "Keystone covers for unused ports, pushed in from the front.",
+    "covers": "Keystone covers for unused ports, pushed in from the front, and a perforated cover for a 3.5in floppy bay.",
     "tests": "Small test prints: check them before printing a full adapter.",
 }
 
@@ -81,8 +81,8 @@ def panel(name, title, u, fill, **extra):
                    [("", {})], flat=True)
 
 
-def module(name, title, kind):
-    return variant(f"modules/{name}", title, {"part": "rack_module", "module_type": kind}, [("", {})], flat=True)
+def module(name, title, kind, **extra):
+    return variant(f"modules/{name}", title, {"part": "rack_module", "module_type": kind, **extra}, [("", {})], flat=True)
 
 
 def bezel(name, title, bays, front_style="bezel", **extra):
@@ -130,11 +130,18 @@ VARIANTS = (
        module("fan92", "One 92 mm fan (3U)", "fan92"),
        module("fan120", "One 120 mm fan (3U)", "fan120"),
        module("buttons", "Button panel: MX keys + power / HDD LEDs (1U)", "buttons"),
+       module("buttons-noled", "Button panel: one MX key, no LEDs (1U)", "buttons", btn_count=1, btn_led=False),
+       module("hdd", "3.5in hard disk tray (1U)", "hdd"),
+       module("ssd", "Two 2.5in drives (SSD), one over the other (1U)", "ssd"),
+       module("cable", "Cable pass-through panel (1U)", "cable"),
+       variant("modules/nkvm-ks", "NanoKVM Lite bay inside the case, Ethernet through a keystone (1U, module + lid)",
+               {"module_type": "nkvm:ks"}, [("module.stl", {"part": "rack_module"}), ("lid.stl", {"part": "rack_module_lid"})]),
        module("patch6", "Patch panel, 6 keystone ports (1U)", "patch"),
        variant("rear/pci-lan", "PCI-slot bracket for the network cables", {"part": "pci_bracket", "pci_kind": "lan"}, [("", {})], flat=True),
        variant("rear/pci-power", "PCI-slot bracket for the power cable", {"part": "pci_bracket", "pci_kind": "power"}, [("", {})], flat=True),
        variant("covers/keystone-blank", "Plain keystone cover", {"part": "keystone_cover", "cover_type": "blank"}, [("", {})], flat=True),
-       variant("covers/keystone-pass", "Keystone cable pass-through cover", {"part": "keystone_cover", "cover_type": "pass"}, [("", {})], flat=True)]
+       variant("covers/keystone-pass", "Keystone cable pass-through cover", {"part": "keystone_cover", "cover_type": "pass"}, [("", {})], flat=True),
+       variant("covers/floppy-vent", "Perforated cover for a 3.5in floppy bay", {"part": "floppy_cover"}, [("", {})], flat=True)]
     + [test("bay-plate", "Bay screw corner, plate front", "test_bay"),
        test("bay-bezel", "Bay screw corner, bezel front (checks flushness)", "test_bay", front_style="bezel"),
        test("rack-M5-heatset", "Rack hole spacing bar, M5 heat-set", "test_rack"),

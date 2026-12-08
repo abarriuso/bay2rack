@@ -11,10 +11,10 @@ Plate front, flush: N-1 U inside the bay stack + a swappable filler in the spare
 
 | Variant | Files | Hardware |
 |---|---|---|
-| **1bay-0U**<br>1 bay, 0U + spare zone | [`adapter.stl`](plate-flush/1bay-0U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/1bay-0U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/1bay-0U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/1bay-0U/filler-blank.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
-| **2bay-1U**<br>2 bays, 1U + spare zone | [`adapter.stl`](plate-flush/2bay-1U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/2bay-1U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/2bay-1U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/2bay-1U/filler-blank.stl) | rack accessories: 6 x M5 x 10 button head + 6 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 4 x M3 x 5 pan head + 4 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
-| **3bay-2U**<br>3 bays, 2U + spare zone | [`adapter.stl`](plate-flush/3bay-2U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/3bay-2U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/3bay-2U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/3bay-2U/filler-blank.stl) | rack accessories: 12 x M5 x 10 button head + 12 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
-| **4bay-3U**<br>4 bays, 3U + spare zone | [`adapter.stl`](plate-flush/4bay-3U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/4bay-3U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/4bay-3U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/4bay-3U/filler-blank.stl) | rack accessories: 18 x M5 x 10 button head + 18 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 8 x M3 x 5 pan head + 8 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
+| **1bay-0U**<br>1 bay, 0U + spare zone | [`adapter.stl`](plate-flush/1bay-0U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/1bay-0U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/1bay-0U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/1bay-0U/filler-blank.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
+| **2bay-1U**<br>2 bays, 1U + spare zone | [`adapter.stl`](plate-flush/2bay-1U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/2bay-1U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/2bay-1U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/2bay-1U/filler-blank.stl) | rack accessories: 6 x M5 x 10 button head + 6 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 4 x M3 x 5 pan head + 4 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
+| **3bay-2U**<br>3 bays, 2U + spare zone | [`adapter.stl`](plate-flush/3bay-2U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/3bay-2U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/3bay-2U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/3bay-2U/filler-blank.stl) | rack accessories: 12 x M5 x 10 button head + 12 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
+| **4bay-3U**<br>4 bays, 3U + spare zone | [`adapter.stl`](plate-flush/4bay-3U/adapter.stl)<br>[`filler-keystone6.stl`](plate-flush/4bay-3U/filler-keystone6.stl)<br>[`filler-vent.stl`](plate-flush/4bay-3U/filler-vent.stl)<br>[`filler-blank.stl`](plate-flush/4bay-3U/filler-blank.stl) | rack accessories: 18 x M5 x 10 button head + 18 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 8 x M3 x 5 pan head + 8 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>filler panels: 2 x M5 x 10 button head + 2 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
 
 ## plate-overhang
 
@@ -32,9 +32,9 @@ Exact 5.25in drive bezel, flush with the case front, patch panel cut into the be
 
 | Variant | Files | Hardware |
 |---|---|---|
-| **1bay-patch6**<br>1 bay, 0U + 6-port patch | [`adapter.stl`](bezel-flush/1bay-patch6/adapter.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
-| **2bay-1U-patch6**<br>2 bays, 1U + 6-port patch | [`adapter.stl`](bezel-flush/2bay-1U-patch6/adapter.stl) | rack accessories: 6 x M5 x 10 button head + 6 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 4 x M3 x 5 pan head + 4 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
-| **3bay-2U-patch6**<br>3 bays, 2U + 6-port patch | [`adapter.stl`](bezel-flush/3bay-2U-patch6/adapter.stl) | rack accessories: 12 x M5 x 10 button head + 12 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
+| **1bay-patch6**<br>1 bay, 0U + 6-port patch | [`adapter.stl`](bezel-flush/1bay-patch6/adapter.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
+| **2bay-1U-patch6**<br>2 bays, 1U + 6-port patch | [`adapter.stl`](bezel-flush/2bay-1U-patch6/adapter.stl) | rack accessories: 6 x M5 x 10 button head + 6 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 4 x M3 x 5 pan head + 4 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
+| **3bay-2U-patch6**<br>3 bays, 2U + 6-port patch | [`adapter.stl`](bezel-flush/3bay-2U-patch6/adapter.stl) | rack accessories: 12 x M5 x 10 button head + 12 x M5 heat-set insert (hole 6.4 x 9.5 mm)<br>drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
 
 ## bezel-overhang
 
@@ -52,7 +52,7 @@ Standalone 6in rack panels for any 6in rack.
 
 | Variant | Files | Hardware |
 |---|---|---|
-| **1U-patch6**<br>1U, 6 keystones | [`1U-patch6.stl`](panels/1U-patch6.stl) | rack panel: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
+| **1U-patch6**<br>1U, 6 keystones | [`1U-patch6.stl`](panels/1U-patch6.stl) | rack panel: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
 | **1U-vent**<br>1U, vented | [`1U-vent.stl`](panels/1U-vent.stl) | rack panel: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy) |
 | **1U-blank**<br>1U, blank | [`1U-blank.stl`](panels/1U-blank.stl) | rack panel: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy) |
 | **2U-patch12**<br>2U, 12 keystones | [`2U-patch12.stl`](panels/2U-patch12.stl) | rack panel: 12 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>keystones: 12 x metal / shielded RJ45 keystone |
@@ -60,7 +60,7 @@ Standalone 6in rack panels for any 6in rack.
 
 ## modules
 
-Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 mm 1U, 60 / 80 mm 2U, 92 / 120 mm 3U), patch and button panels.
+Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 mm 1U, 60 / 80 mm 2U, 92 / 120 mm 3U), patch, button and cable panels, 3.5in and 2.5in disk trays, a NanoKVM Lite bay.
 
 | Variant | Files | Hardware |
 |---|---|---|
@@ -79,8 +79,13 @@ Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 m
 | **fan80**<br>One 80 mm fan (2U) | [`fan80.stl`](modules/fan80.stl) | rack module: 12 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>fans: 1 x 80 mm fan (80 x 80 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header) |
 | **fan92**<br>One 92 mm fan (3U) | [`fan92.stl`](modules/fan92.stl) | rack module: 18 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>fans: 1 x 92 mm fan (92 x 92 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header) |
 | **fan120**<br>One 120 mm fan (3U) | [`fan120.stl`](modules/fan120.stl) | rack module: 18 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>fans: 1 x 120 mm fan (120 x 120 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header) |
-| **buttons**<br>Button panel: MX keys + power / HDD LEDs (1U) | [`buttons.stl`](modules/buttons.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>buttons: 2 x Cherry MX compatible keyboard switch + 1u keycap (power, reset)<br>buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires |
-| **patch6**<br>Patch panel, 6 keystone ports (1U) | [`patch6.stl`](modules/patch6.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 2 x printed keystone cover<br>keystones: 1 x printed cable pass-through cover |
+| **buttons**<br>Button panel: MX keys + power / HDD LEDs (1U) | [`buttons.stl`](modules/buttons.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>buttons: 2 x MX-compatible keyboard switch + 1u keycap (power, reset)<br>buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires |
+| **buttons-noled**<br>Button panel: one MX key, no LEDs (1U) | [`buttons-noled.stl`](modules/buttons-noled.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>buttons: 1 x MX-compatible keyboard switch + 1u keycap (power) |
+| **hdd**<br>3.5in hard disk tray (1U) | [`hdd.stl`](modules/hdd.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>disk trays: 4 x 6-32 UNC x 1/4in screw (3.5in drive screws - most cases come with them)<br>devices (not included): 1 x 3.5in hard disk |
+| **ssd**<br>Two 2.5in drives (SSD), one over the other (1U) | [`ssd.stl`](modules/ssd.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>disk trays: 8 x M3 x 5 screw (2.5in drive screws)<br>devices (not included): 2 x 2.5in drive (SSD) |
+| **cable**<br>Cable pass-through panel (1U) | [`cable.stl`](modules/cable.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy) |
+| **nkvm-ks**<br>NanoKVM Lite bay inside the case, Ethernet through a keystone (1U, module + lid) | [`module.stl`](modules/nkvm-ks/module.stl)<br>[`lid.stl`](modules/nkvm-ks/lid.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>NanoKVM bay lid: 4 x M3 x 8 countersunk + 4 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>NanoKVM bay: 1 x RJ45 keystone coupler (female-female) + 1 x 10 cm patch cable (keystone to NanoKVM)<br>devices (not included): 1 x NanoKVM Lite |
+| **patch6**<br>Patch panel, 6 keystone ports (1U) | [`patch6.stl`](modules/patch6.stl) | rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)<br>keystones: 3 x metal / shielded RJ45 keystone<br>keystones: 1 x printed keystone cover<br>keystones: 2 x printed cable pass-through cover |
 
 ## bezels
 
@@ -88,10 +93,10 @@ Bezels for the other PCs, no rack (fit = panel): button panel, vents, 80 or 120 
 
 | Variant | Files | Hardware |
 |---|---|---|
-| **1bay-buttons**<br>1 bay: power key (MX) + LEDs | [`adapter.stl`](bezels/1bay-buttons/adapter.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>buttons: 1 x Cherry MX compatible keyboard switch + 1u keycap (power)<br>buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires |
+| **1bay-buttons**<br>1 bay: power key (MX) + LEDs | [`adapter.stl`](bezels/1bay-buttons/adapter.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>buttons: 1 x MX-compatible keyboard switch + 1u keycap (power)<br>buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires |
 | **1bay-vent**<br>1 bay with vents | [`adapter.stl`](bezels/1bay-vent/adapter.stl) | drive bay: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm) |
 | **2bay-fan80**<br>2 bays: 80 mm fan | [`adapter.stl`](bezels/2bay-fan80/adapter.stl) | drive bay: 4 x M3 x 5 pan head + 4 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>fans: 1 x 80 mm fan (80 x 80 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header) |
-| **3bay-buttons-fan80**<br>3 bays: 80 mm fan + power / reset keys | [`adapter.stl`](bezels/3bay-buttons-fan80/adapter.stl) | drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>buttons: 2 x Cherry MX compatible keyboard switch + 1u keycap (power, reset)<br>buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires<br>fans: 1 x 80 mm fan (80 x 80 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header) |
+| **3bay-buttons-fan80**<br>3 bays: 80 mm fan + power / reset keys | [`adapter.stl`](bezels/3bay-buttons-fan80/adapter.stl) | drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>fans: 1 x 80 mm fan (80 x 80 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header)<br>buttons: 2 x MX-compatible keyboard switch + 1u keycap (power, reset)<br>buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires |
 | **3bay-fan120**<br>3 bays: 120 mm fan | [`adapter.stl`](bezels/3bay-fan120/adapter.stl) | drive bay: 6 x M3 x 5 pan head + 6 x M3 heat-set insert (hole 4.2 x 5.7 mm)<br>fans: 1 x 120 mm fan (120 x 120 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header) |
 
 ## rear
@@ -105,12 +110,13 @@ Printed brackets for two PCI slots: the network cables and the power cable leave
 
 ## covers
 
-Keystone covers for unused ports, pushed in from the front.
+Keystone covers for unused ports, pushed in from the front, and a perforated cover for a 3.5in floppy bay.
 
 | Variant | Files | Hardware |
 |---|---|---|
 | **keystone-blank**<br>Plain keystone cover | [`keystone-blank.stl`](covers/keystone-blank.stl) | - |
 | **keystone-pass**<br>Keystone cable pass-through cover | [`keystone-pass.stl`](covers/keystone-pass.stl) | - |
+| **floppy-vent**<br>Perforated cover for a 3.5in floppy bay | [`floppy-vent.stl`](covers/floppy-vent.stl) | floppy bay cover: 2 x M3 x 5 pan head + 2 x M3 heat-set insert (hole 4.2 x 5.7 mm) |
 
 ## tests
 

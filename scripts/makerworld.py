@@ -34,46 +34,72 @@ STLS = [
     ("filler-keystone6.stl", "plate-flush/3bay-2U/filler-keystone6.stl"),
     ("filler-vent.stl", "plate-flush/3bay-2U/filler-vent.stl"),
     ("filler-blank.stl", "plate-flush/3bay-2U/filler-blank.stl"),
+    ("bezel-1bay-buttons.stl", "bezels/1bay-buttons/adapter.stl"),
+    ("bezel-1bay-vent.stl", "bezels/1bay-vent/adapter.stl"),
+    ("bezel-2bay-fan80.stl", "bezels/2bay-fan80/adapter.stl"),
     ("bezel-3bay-fan80-buttons.stl", "bezels/3bay-buttons-fan80/adapter.stl"),
     ("bezel-3bay-fan120.stl", "bezels/3bay-fan120/adapter.stl"),
     ("module-ms105g.stl", "modules/ms105g.stl"),
     ("module-unifi-flex-mini.stl", "modules/uswflex.stl"),
     ("module-unifi-express.stl", "modules/ux.stl"),
     ("module-kvm-jetkvm-nanokvm.stl", "modules/kvm-jet-nano.stl"),
+    ("module-kvm-2x-jetkvm.stl", "modules/kvm-jet-jet.stl"),
+    ("module-kvm-2x-nanokvm.stl", "modules/kvm-nano-nano.stl"),
+    ("module-nanokvm-lite-bay.stl", "modules/nkvm-ks/module.stl"),
+    ("module-nanokvm-lite-bay-lid.stl", "modules/nkvm-ks/lid.stl"),
     ("module-raspberry-pi5.stl", "modules/pi5.stl"),
+    ("module-raspberry-pi-x2-poe.stl", "modules/pi-x2.stl"),
+    ("module-raspberry-pi-zero.stl", "modules/pi-zero.stl"),
     ("module-raspberry-pi-blades-2U.stl", "modules/piblade-x4.stl"),
+    ("module-hdd-3.5in.stl", "modules/hdd.stl"),
+    ("module-ssd-2x2.5in.stl", "modules/ssd.stl"),
     ("module-fans-40mm.stl", "modules/fan40.stl"),
     ("module-fans-60mm-2U.stl", "modules/fan60.stl"),
     ("module-fan-80mm-2U.stl", "modules/fan80.stl"),
     ("module-fan-92mm-3U.stl", "modules/fan92.stl"),
     ("module-fan-120mm-3U.stl", "modules/fan120.stl"),
     ("module-patch6.stl", "modules/patch6.stl"),
+    ("module-patch12-2U.stl", "panels/2U-patch12.stl"),
     ("module-buttons.stl", "modules/buttons.stl"),
+    ("module-buttons-no-leds.stl", "modules/buttons-noled.stl"),
+    ("module-cable-pass-through.stl", "modules/cable.stl"),
+    ("module-vent.stl", "panels/1U-vent.stl"),
+    ("module-blank.stl", "panels/1U-blank.stl"),
+    ("floppy-bay-cover.stl", "covers/floppy-vent.stl"),
     ("keystone-cover.stl", "covers/keystone-blank.stl"),
     ("keystone-pass-through.stl", "covers/keystone-pass.stl"),
     ("pci-bracket-lan.stl", "rear/pci-lan.stl"),
     ("pci-bracket-power.stl", "rear/pci-power.stl"),
     ("test-bay-plate.stl", "tests/bay-plate.stl"),
+    ("test-bay-bezel.stl", "tests/bay-bezel.stl"),
     ("test-rack-M5.stl", "tests/rack-M5-heatset.stl"),
     ("test-keystone-metal.stl", "tests/keystone-metal.stl"),
+    ("test-keystone-standard.stl", "tests/keystone-standard.stl"),
+    ("test-button-mx.stl", "tests/button-mx.stl"),
 ]
-# first one is the cover
+# first one is the cover. The film's frames (docs/scroll, the 2K set): the homelab, its rack, apart, the kit, built again
+FILM = "docs/scroll/dark/2560/{:04d}.webp"
 IMAGES = [
-    ("01-cover.png", "docs/img/film/hero.webp"),
-    ("02-router.png", "docs/gallery/router.webp"),
-    ("03-front.png", "docs/img/film/front.webp"),
-    ("04-adapter-back.png", "docs/img/adapter-v2-back.webp"),
-    ("05-adapter-front.png", "docs/img/adapter-v2-front.webp"),
-    ("06-network.png", "docs/gallery/network.webp"),
-    ("07-pi-cluster.png", "docs/gallery/pi.webp"),
-    ("08-kvm.png", "docs/gallery/kvm.webp"),
-    ("09-audio.png", "docs/gallery/audio.webp"),
-    ("10-fan80-buttons.png", "docs/gallery/client.webp"),
-    ("11-cables.png", "docs/img/film/cables.webp"),
-    ("12-variants.png", "docs/img/variants.png"),
-    ("13-keystone.png", "docs/img/keystone.png"),
-    ("14-buttons.png", "docs/img/buttons.png"),
-    ("15-print.png", "docs/img/print.png"),
+    ("01-cover.png", FILM.format(60)),
+    ("02-rack-front.png", FILM.format(120)),
+    ("03-apart.png", FILM.format(240)),
+    ("04-inside.png", FILM.format(360)),
+    ("05-kit.png", FILM.format(480)),
+    ("06-built.png", FILM.format(599)),
+    ("07-light.png", "docs/scroll/light/2560/0060.webp"),
+    ("08-router.png", "docs/gallery/router.webp"),
+    ("09-network.png", "docs/gallery/network.webp"),
+    ("10-pi-cluster.png", "docs/gallery/pi.webp"),
+    ("11-kvm.png", "docs/gallery/kvm.webp"),
+    ("12-audio.png", "docs/gallery/audio.webp"),
+    ("13-bezel-fan80-buttons.png", "docs/gallery/client.webp"),
+    ("14-adapter-back.png", "docs/img/adapter-v2-back.webp"),
+    ("15-adapter-front.png", "docs/img/adapter-v2-front.webp"),
+    ("16-variants.png", "docs/img/variants.png"),
+    ("17-modules.png", "docs/img/modules.png"),
+    ("18-keystone.png", "docs/img/keystone.png"),
+    ("19-buttons.png", "docs/img/buttons.png"),
+    ("20-print.png", "docs/img/print.png"),
 ]
 
 
@@ -174,10 +200,10 @@ def main():
         shutil.copy2(ROOT / "stl" / src, OUT / "stl" / name)
     for name, src in IMAGES:
         Image.open(ROOT / src).convert("RGB").save(OUT / "images" / name, optimize=True)
-    # covers: both on the rack front of the router, 4:3 for the web and 3:4 for the app
-    front = Image.open(ROOT / "docs/img/film/front.webp").convert("RGB")       # 1600 x 900
-    front.crop((180, 0, 1380, 900)).save(OUT / "covers" / "cover-4x3.png", optimize=True)
-    front.crop((462, 0, 1137, 900)).save(OUT / "covers" / "cover-3x4.png", optimize=True)
+    # covers: the homelab of the film, 4:3 for the web and 3:4 for the app
+    front = Image.open(ROOT / FILM.format(60)).convert("RGB")                   # 2560 x 1440
+    front.crop((640, 0, 2560, 1440)).save(OUT / "covers" / "cover-4x3.png", optimize=True)
+    front.crop((1380, 0, 2460, 1440)).save(OUT / "covers" / "cover-3x4.png", optimize=True)
     for f in ("description-en.md", "description-es.md"):
         shutil.copy2(ROOT / "scripts" / "makerworld" / f, OUT / f)
         md = (ROOT / "scripts" / "makerworld" / f).read_text(encoding="utf-8")

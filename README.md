@@ -7,7 +7,7 @@ takes a modern motherboard. **Bay2Rack** is a parametric OpenSCAD adapter that s
 into a **6" mini rack**, so an old tower becomes the heart of a cheap homelab: a router with VLANs, switches,
 KVM over IP, Raspberry Pi blades and a patch panel, right in the front of the case.
 
-![A beige 90s sleeper unfolds: a modern server inside, its 5.25" bays become a rack](docs/video/assemble.gif)
+![A beige 90s tower with a 6" rack in its 5.25" bays: the rack comes apart, the case opens, and it all goes back together](docs/video/bay2rack.webp)
 
 > **[Open the web generator](https://bay2rack.pages.dev/)** ([mirror](https://abarriuso.github.io/bay2rack/) if that
 > address does not load): say what you want in the bays (a fan or buttons, sockets, or a rack for devices), choose
@@ -98,6 +98,7 @@ the 92 / 120 mm fans 3U) that screws to the rack holes:
 | `piblade:pi5+pi5+pi5+pi5` | **2U Raspberry Pi blades**: up to four boards on edge, each on its own fin, standoffs that print without supports |
 | `nkvm:side` / `nkvm:ks` | **NanoKVM Lite bay** with a lid on M3 heat-set inserts, the heatsink in the open. `side`, **outside the case**: standing in a little mountain, its ports open at both sides so you plug in from outside; the cables run outside or into the case through slots at the ends; three pieces (plate, mountain, lid), `nkvm_split = false` prints the plate and the mountain in one. `ks`, **inside the case**: the Ethernet port comes out at keystone 1 (`nkvm_keystones = 2` adds a second one), the NanoKVM flat right behind it with a straight 10 cm patch cable (`nkvm_patch`); two pieces |
 | `dev1`, `dev2` | A made-to-measure tray for any device: set its width, height and depth |
+| `hdd`, `ssd` | **Disk trays**: a 3.5" hard disk (`hdd_dims`, SFF-8301), or two 2.5" drives one over the other (`ssd_dims`, SFF-8201), screwed through the side walls at the drives' own side holes, the connectors to the back, vented in front; the drive sits in a closed tube buttressed to the plate |
 | `fan40`, `fan60`, `fan80`, `fan92`, `fan120` | **Fan panels**: up to three 40 mm fans in 1U, two 60 mm or one 80 mm in 2U, one 92 mm or 120 mm in 3U, behind round openings or a hex grille (`fan_guard`); `fan_count` caps how many go side by side |
 | `patch` | 1U patch panel with the ports you choose: a bare `patch` takes `ks_ports_list` / `ks_names`, `patch:rj45m=NAS+hdmi+cover` has its own (port type, `=` its name, `_` for a space) |
 | `buttons` | 1U button panel (see below) |
@@ -105,8 +106,6 @@ the 92 / 120 mm fans 3U) that screws to the rack holes:
 
 A module can take more than one unit (the blades and the bigger fans): the rack is filled from the top and a module that no
 longer fits becomes a blank.
-
-![Switch mount and keystone pass-through cover](docs/img/modules.png)
 
 ## Keystones
 
@@ -131,8 +130,13 @@ the motherboard's front-panel header. Three kinds of button (`btn_type`):
 
 - `mx`: normal keyboard switches (Cherry MX compatible: 14 mm cut-out in a 1.5 mm plate, any 1u keycap).
 - `metal`: the metal push buttons sold for PC cases, 12–22 mm (`btn_metal_d`), with their LED ring.
-- `retro`: printed caps on 12 × 12 mm tactile switches held by a printed carrier, a big POWER, RESET and an
-  optional TURBO (`btn_turbo`) like the beige 90s PCs, with named LEDs and pinstripes.
+- `retro`: printed caps on tactile switches held by a printed carrier, a big POWER, RESET and an
+  optional TURBO (`btn_turbo`) like the beige 90s PCs, with named LEDs and pinstripes. The switches are
+  12 × 12 mm, or the small 6 × 6 mm ones of the Arduino kits (`tact_size = 6`).
+
+`btn_count` gives one or two buttons; `btn_led = false` leaves out the LEDs, their holes and their wires (one key
+alone, say for the RGB lighting). `btn_row` lays out a row of your own, left to right: buttons, LEDs and vented
+stretches, e.g. `vent+led_power+led_hdd+reset+power`.
 
 Three LED designs, all printable front face down:
 
@@ -141,6 +145,14 @@ Three LED designs, all printable front face down:
 - `glow`: invisible when off; the LED shines through a 0.6 mm skin and the engraved icon lights up (print it in white or natural).
 
 ![Button panel: ring, halo and hidden glow](docs/img/buttons.png)
+
+## Floppy bay cover
+
+The narrow 3.5" floppy bay gets a **perforated cover** (`part = floppy_cover`), screwed through the case's side holes
+like a drive. `floppy_covers` puts it in the kit and in the preview; `fdc_w`, `fdc_h` and `fdc_depth` follow your
+case (SFF-8301 by default: 101.6 × 25.4 mm).
+
+![Rack modules: switch mount, disk trays, a key without LEDs, the floppy cover and a keystone pass-through](docs/img/modules.png)
 
 ## It goes in like a drive
 
@@ -252,14 +264,16 @@ every ready-made build of the configurator, and checks their warnings and bill o
 
 ### The film
 
-Blender 5.2, Cycles (HIP), 1600×900, 60 fps (30 fps plus the in-between frames, `--between`), 17 s.
-`scripts/blender/hero.py` builds the scene from GLB exports of the web viewer; `scripts/blender/encode.py` grades it
-and writes MP4 (H.264), WebM (VP9) and the GIF.
+The site opens with a film you play with the scroll: the homelab, its rack coming apart screw by screw, the case
+opening, the kit on the table, and the PC built again, which then gives way to the configurator. Blender 5.2,
+Cycles, 2560×1440, a dark and a light version. `scripts/blender/scroll.py` builds and renders it (the scene, the
+materials and the lights come from `hero.py`), `scripts/blender/scroll_encode.py` writes its frames for the page
+(`docs/scroll/`).
 
 | | | |
 |---|---|---|
-| ![The sleeper unfolds](docs/img/film/unfold.webp) | ![A modern server inside](docs/img/film/server.webp) | ![The rack front](docs/img/film/front.webp) |
-| ![Cables through the PCI slots](docs/img/film/cables.webp) | ![Raspberry Pi blades in the Proxmox node](docs/img/film/pi-cluster.webp) | ![The homelab](docs/img/film/hero.webp) |
+| ![The homelab](docs/img/scroll/homelab.webp) | ![The rack front](docs/img/scroll/front.webp) | ![The rack comes apart](docs/img/scroll/apart.webp) |
+| ![Inside the case](docs/img/scroll/inside.webp) | ![The kit on the table](docs/img/scroll/kit.webp) | ![Built again](docs/img/scroll/built.webp) |
 
 ## Repository layout
 
@@ -279,10 +293,10 @@ scripts/render_docs.py   README images
 scripts/test_models.py   model tests (CI)
 scripts/check_assemblies.py  every example and bays x fit x front assembly, no warnings (CI)
 scripts/makerworld.py    MakerWorld upload kit (scripts/makerworld/: the descriptions)
-scripts/blender/         the site's scroll film: scroll.py (the rack comes apart, a dark and a light version),
-                         scroll_encode.py (its frames for the page, docs/scroll/); the README film: hero.py
-                         (scene, materials, animation), encode.py (grade + MP4 / WebM / GIF);
-                         product.py (the adapter shots in docs/img)
+scripts/bambu_profiles.py  MakerWorld print profiles (Bambu Studio projects, every plate sliced)
+scripts/blender/         the site's scroll film: scroll.py (the rack comes apart and goes back together, a dark
+                         and a light version), scroll_encode.py (its frames for the page, docs/scroll/), hero.py
+                         (scene, materials, lights); gallery.py (the builds); product.py (the adapter shots)
 web/                     browser viewer + generator (Cloudflare Pages, Vite + pnpm)
 stl/<family>/<variant>/  ready-to-print STLs, see stl/README.md
 docs/BUILD.md            build guide: what to buy, print order, inserts, assembly, cables and power
