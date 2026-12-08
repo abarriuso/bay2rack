@@ -203,7 +203,7 @@ def main():
     # covers: the homelab of the film, 4:3 for the web and 3:4 for the app
     front = Image.open(ROOT / FILM.format(60)).convert("RGB")                   # 2560 x 1440
     front.crop((640, 0, 2560, 1440)).save(OUT / "covers" / "cover-4x3.png", optimize=True)
-    front.crop((1380, 0, 2460, 1440)).save(OUT / "covers" / "cover-3x4.png", optimize=True)
+    front.crop((780, 0, 1860, 1440)).save(OUT / "covers" / "cover-3x4.png", optimize=True)
     for f in ("description-en.md", "description-es.md"):
         shutil.copy2(ROOT / "scripts" / "makerworld" / f, OUT / f)
         md = (ROOT / "scripts" / "makerworld" / f).read_text(encoding="utf-8")
