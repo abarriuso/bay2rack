@@ -43,14 +43,15 @@ def measure(tris):
 
 def same_stl(old, new):
     """None when the geometry is the same. Another platform's CGAL may cut a flat face into other triangles,
-    so the triangle count may change; the volume, the surface and the bounding box may not."""
+    so the triangle count may change and a curve may move a hair (CI: 0.04 mm3 of 43371, 0.8 mm2 of 38893);
+    the volume (1e-5), the surface (1e-4) and the bounding box (0.001 mm) may not."""
     a, b = triangles(old), triangles(new)
     if len(a) == len(b):
         worst = max((abs(x - y) for ta, tb in zip(sorted(a), sorted(b)) for x, y in zip(ta, tb)), default=0)
         if worst <= TOL:
             return None
     (va, aa, ba), (vb, ab, bb) = measure(a), measure(b)
-    if abs(va - vb) > 1e-5 * abs(va) + TOL or abs(aa - ab) > 1e-5 * aa + TOL:
+    if abs(va - vb) > 1e-5 * abs(va) + TOL or abs(aa - ab) > 1e-4 * aa + TOL:   # curves tessellated a hair differently
         return f"volume {va:.2f} -> {vb:.2f} mm3, surface {aa:.2f} -> {ab:.2f} mm2"
     if any(abs(x - y) > TOL for x, y in zip(ba, bb)):
         return "bounding box changed"
