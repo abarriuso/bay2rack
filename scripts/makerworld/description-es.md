@@ -6,6 +6,8 @@ VLANs, switches, KVM por IP, blades de Raspberry Pi y un patch panel, en el fron
 
 Se atornilla a las bahías como una unidad. Los accesorios de rack se atornillan al adaptador.
 
+**Sobre las fotos:** las fotos reales y el vídeo son de la primera versión del adaptador, de 2 bahías: 1U para el switch más el patch panel como panel aparte. Los archivos son la versión actual, que añade ranuras para las pestañas metálicas entre bahías y paredes laterales más rígidas (mira las imágenes del vídeo y los renders).
+
 **Trabajo en proceso, se agradece la ayuda.** Es un proyecto en marcha. Si algo no encaja en tu caja, una pieza sale mal o encuentras un defecto, cuéntamelo en los comentarios o abre un issue en GitHub (https://github.com/abarriuso/bay2rack/issues), con fotos y el modelo de tu caja si puedes. Se agradecen pull requests con medidas de otras cajas y accesorios de rack, módulos nuevos y correcciones.
 
 **Configúralo en el navegador, con vista 3D de la caja:** https://bay2rack.pages.dev/

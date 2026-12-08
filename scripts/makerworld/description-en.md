@@ -6,6 +6,8 @@ Raspberry Pi blades and a patch panel, right in the front of the case.
 
 It screws into the bays like a drive. The rack accessories screw into the adapter.
 
+**About the photos:** the real photos and the video show the first version of the adapter, 2 bays: 1U for the switch plus the patch panel as a separate panel. The files here are the current version, which adds grooves for the metal tabs between the bays and stiffer side walls (see the pictures from the film and the renders).
+
 **Work in progress, help welcome.** This is an ongoing project. If something doesn't fit your case, a part prints badly or you find a defect, tell me in the comments or open an issue on GitHub (https://github.com/abarriuso/bay2rack/issues), with photos and your case model if you can. Measurements of other cases and rack gear, new modules and fixes are welcome as pull requests.
 
 **Configure it in your browser, with a 3D preview of the case:** https://bay2rack.pages.dev/
