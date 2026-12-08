@@ -26,12 +26,35 @@ def triangles(data):
     return [struct.unpack_from("<12f", data, 84 + 50 * i)[3:] for i in range(n)]
 
 
+def measure(tris):
+    """Volume, surface and bounding box: they do not depend on how a face is cut into triangles."""
+    vol = area = 0.0
+    for t in tris:
+        a, b, c = t[0:3], t[3:6], t[6:9]
+        u = [b[i] - a[i] for i in range(3)]
+        v = [c[i] - a[i] for i in range(3)]
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        area += (n[0] ** 2 + n[1] ** 2 + n[2] ** 2) ** 0.5 / 2
+        vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6
+    box = [f(t[i + 3 * k] for t in tris for k in range(3)) for f in (min, max) for i in range(3)]
+    return vol, area, box
+
+
 def same_stl(old, new):
+    """None when the geometry is the same. Another platform's CGAL may cut a flat face into other triangles,
+    so the triangle count may change; the volume, the surface and the bounding box may not."""
     a, b = triangles(old), triangles(new)
-    if len(a) != len(b):
-        return f"{len(a)} -> {len(b)} triangles"
-    worst = max((abs(x - y) for ta, tb in zip(sorted(a), sorted(b)) for x, y in zip(ta, tb)), default=0)
-    return None if worst <= TOL else f"moved by up to {worst:.4f} mm"
+    if len(a) == len(b):
+        worst = max((abs(x - y) for ta, tb in zip(sorted(a), sorted(b)) for x, y in zip(ta, tb)), default=0)
+        if worst <= TOL:
+            return None
+    (va, aa, ba), (vb, ab, bb) = measure(a), measure(b)
+    if abs(va - vb) > 1e-5 * abs(va) + TOL or abs(aa - ab) > 1e-5 * aa + TOL:
+        return f"volume {va:.2f} -> {vb:.2f} mm3, surface {aa:.2f} -> {ab:.2f} mm2"
+    if any(abs(x - y) > TOL for x, y in zip(ba, bb)):
+        return "bounding box changed"
+    return None
 
 
 def main():
