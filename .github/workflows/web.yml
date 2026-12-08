@@ -2,13 +2,16 @@ name: Web tests
 
 # The web generator in a real browser (Playwright, Chromium): the built site, its Spanish and share pages, the editor
 # with real OpenSCAD renders, the piece view, undo, short links and a full kit download.
+# No path filter: "e2e" is a required check on main, and a workflow that does not start never reports.
 on:
   push:
-    branches: [main]
-    paths: [web/**, src/**, stl/**, docs/scroll/**, docs/gallery/**, .github/workflows/web.yml]
+    branches: [main, dev]
   pull_request:
-    paths: [web/**, src/**, stl/**, docs/scroll/**, docs/gallery/**, .github/workflows/web.yml]
   workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

@@ -5,6 +5,9 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- CI on every push to `dev` and `main` and on every pull request, with no path filter, so the model and web tests
+  always report; it also rebuilds `stl/` and fails when the committed STLs no longer match the model
+  (`scripts/check_stl.py`). `main` is protected: merging needs both checks green.
 - Ready-made STLs, MakerWorld package and print profiles up to date: the disk trays (`hdd`, `ssd`), a button panel
   with one key and no LEDs, the cable pass-through, the NanoKVM Lite bay inside the case (module + lid) and the
   perforated floppy-bay cover are in `stl/`; the MakerWorld package takes every rack module, the bezels, the floppy
