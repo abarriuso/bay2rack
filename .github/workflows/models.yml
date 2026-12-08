@@ -2,20 +2,24 @@ name: Model tests
 
 # Renders the edge cases of the OpenSCAD model and the ready-made builds of the configurator
 # (scripts/test_models.py): no errors, no unexpected warnings, non-empty parts, a coherent bill of materials.
+# Then it rebuilds the ready-made STLs and checks they match what is committed (scripts/check_stl.py).
+# No path filter: "render" is a required check on main, and a workflow that does not start never reports.
 on:
   push:
-    branches: [main]
-    paths: [src/**, scripts/test_models.py, scripts/check_assemblies.py, web/src/examples.js, .github/workflows/models.yml]
+    branches: [main, dev]
   pull_request:
-    paths: [src/**, scripts/test_models.py, scripts/check_assemblies.py, web/src/examples.js, .github/workflows/models.yml]
   workflow_dispatch:
+
+concurrency:
+  group: models-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # OpenSCAD 2021.01 from apt, the version the STLs are built with
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +27,5 @@ jobs:
       - run: openscad --version
       - run: python3 scripts/test_models.py -j 4
       - run: python3 scripts/check_assemblies.py
+      - run: python3 scripts/build.py
+      - run: python3 scripts/check_stl.py

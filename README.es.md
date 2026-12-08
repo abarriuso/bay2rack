@@ -261,8 +261,10 @@ estas cotas** con la pieza `test_bay`. Puedes ajustarlas con `bay_hole_offset` /
 
 Cada render muestra una línea resumen, la lista de materiales y un `WARNING`/`NOTE` cuando los tornillos, insertos o
 rellenos no caben. `python scripts/test_models.py` genera los casos límite (1–6 bahías, cada frontal, relleno, tornillo,
-fijación y módulo) y todos los montajes del configurador, y comprueba sus avisos y su lista de materiales; se ejecuta
-en cada push.
+fijación y módulo) y todos los montajes del configurador, y comprueba sus avisos y su lista de materiales. El CI lo ejecuta
+en cada push a `dev` y `main` y en cada pull request, y después regenera `stl/` y falla si los STL del repo ya no
+corresponden al modelo (`scripts/check_stl.py`). `main` solo acepta pull requests que pasan los tests del modelo y de
+la web.
 
 ### El vídeo
 
@@ -293,6 +295,7 @@ scripts/build.py         tabla de variantes -> presets + stl/ + stl/README.md
 scripts/render_docs.py   imágenes del README
 scripts/test_models.py   tests del modelo (CI)
 scripts/check_assemblies.py  todos los ejemplos y combinaciones bahías x encaje x frontal, sin avisos (CI)
+scripts/check_stl.py     los STL de stl/ corresponden al modelo (CI, tras build.py)
 scripts/makerworld.py    kit para subir a MakerWorld (scripts/makerworld/: las descripciones)
 scripts/bambu_profiles.py  perfiles de impresión de MakerWorld (proyectos de Bambu Studio, cada placa laminada)
 scripts/blender/         el vídeo de la web: scroll.py (el rack se desmonta y se vuelve a montar, versión oscura y

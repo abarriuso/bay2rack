@@ -260,7 +260,9 @@ numbers** with the `test_bay` piece. Use `bay_hole_offset` / `bay_hole_slot` to 
 
 Every render prints a summary line, the BOM and a `WARNING`/`NOTE` whenever the screws, inserts or fills don't fit.
 `python scripts/test_models.py` renders the edge cases (1–6 bays, every front, fill, screw, fixing and module) and
-every ready-made build of the configurator, and checks their warnings and bill of materials; it runs on every push.
+every ready-made build of the configurator, and checks their warnings and bill of materials. CI runs it on every
+push to `dev` and `main` and on every pull request, then rebuilds `stl/` and fails if the committed STLs no longer
+match the model (`scripts/check_stl.py`). `main` only takes a pull request whose model and web tests pass.
 
 ### The film
 
@@ -292,6 +294,7 @@ scripts/build.py         variant table -> presets + stl/ + stl/README.md
 scripts/render_docs.py   README images
 scripts/test_models.py   model tests (CI)
 scripts/check_assemblies.py  every example and bays x fit x front assembly, no warnings (CI)
+scripts/check_stl.py     the committed stl/ matches the model (CI, after build.py)
 scripts/makerworld.py    MakerWorld upload kit (scripts/makerworld/: the descriptions)
 scripts/bambu_profiles.py  MakerWorld print profiles (Bambu Studio projects, every plate sliced)
 scripts/blender/         the site's scroll film: scroll.py (the rack comes apart and goes back together, a dark
