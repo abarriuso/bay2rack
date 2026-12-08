@@ -15,7 +15,12 @@ on the photos and in the MakerWorld notes.
   stays the default); the carrier's pocket and leg holes take their size. A choice in the Button panel step.
 - Disk trays: `hdd`, a 1U tray for a 3.5in hard disk (`hdd_dims`, SFF-8301), and `ssd`, two 2.5in drives one over
   the other (`ssd_dims`, SFF-8201), screwed through the side walls at the drives' side holes (6-32 UNC / M3), the
-  connectors to the back, vented in front. In the web's module lists and in Your devices; the bill of materials
+  connectors to the back, vented in front. The drives sit in a closed tube (floor, walls and roof, with windows),
+  buttressed at the plate above, below and beside it: the first version, an open U hanging 147 mm behind a 3 mm
+  plate, bent under a hard disk.
+- Button panel in a spare strip with a row of your own: whether it fits is judged by that row (it was judged by
+  the usual row, before the row was known: a row too wide for the strip still went in the bill of materials, and
+  the model tests failed on the warning). In the web's module lists and in Your devices; the bill of materials
   has their screws and SATA cables.
 - Button panel without LEDs: `btn_led = false` (a switch in the Button panel step) leaves out the LED holes, their
   holder tubes, the halo and the LED lines of the bill of materials, for every button type; a lone power key moves

@@ -220,36 +220,9 @@ if (nkvm_split && nk_bom_n("side") > 0) echo(str("BOM | NanoKVM mountain to plat
     " x M3 x 8 countersunk, from the back", m3_fixing == "selftap" ? M3_INTO : str("  +  ", 4 * nk_bom_n("side"), " x M3 heat-set insert (in the mountain posts)")));
 if (nk_bom_n("ks") > 0) echo(str("BOM | NanoKVM bay: ", nk_bom_n("ks"), " x RJ45 keystone coupler (female-female)  +  ",
     nk_bom_n("ks"), " x 10 cm patch cable (keystone to NanoKVM)"));
-n_btn = part == "rack_panel" ? (panel_fill == "buttons" ? 1 : 0)
-      : part == "rack_module" ? (module_type == "buttons" ? 1 : 0)
-      : (part == "button_carrier" || part == "button_cap") ? 1          // the button panel these pieces are for
-      : (part == "assembly" || (part == "adapter" && filler_mode != "separate")
-         || ((part == "filler" || part == "filler_2") && filler_mode == "separate"))
-        ? len([for (zn = zones) if (zn[2] == "buttons" && btn_fits(zone_w_of(zn), zone_h_of(zn))) 1])
-          + (part == "assembly" ? len([for (m = used_mods) if (m == "buttons") 1]) : 0)
-      : 0;
 // the first button panel's thickness (caps, test piece): a spare zone (its filler, or the frame when cut into it), else a 1U module
 btn_panel_t = len([for (zn = zones) if (zn[2] == "buttons") 1]) > 0 ? (filler_mode == "separate" ? filler_t : ft) : panel_t;
-if (n_btn > 0) {
-    // (in the block: the panel's row is worked out in fills.scad, after this file)
-    n_keys = len(btn_key_kinds);
-    n_leds = len(btn_led_kinds);
-    // the panel's LEDs: what each one shows
-    btn_led_line = btn_type == "retro" && !btn_custom ? str("(power green, HDD amber", btn_turbo ? ", turbo yellow" : "", ")")
-        : str("(", str_join([for (k = btn_led_kinds) k == "hdd" ? "disk activity" : k]), ")");
-    if (btn_type == "metal") {
-        if (n_keys > 0) echo(str("BOM | buttons: ", n_btn * n_keys, " x ", btn_metal_d, " mm metal push button, momentary",
-                 len([for (k = btn_key_kinds) if (k == "power") 1]) > 0 && btn_has_led ? ", LED ring" : "", " (", str_join(btn_key_kinds), ")"));
-    } else if (btn_type == "retro") {
-        if (n_keys > 0) echo(str("BOM | buttons: ", n_btn * n_keys, " x ", rt_tact[0], " x ", rt_tact[0], " mm tactile switch (", rt_tact[0], " x ", rt_tact[0], " x ", rt_tact[1],
-                 ") + the printed caps (part = button_cap)"));
-        if (len(rt_posts(U - 0.79)) > 0)
-            echo(str("BOM | buttons: ", n_btn * 2, " x M3 x 8 screw", m3_fixing == "selftap" ? M3_INTO : str(" + ", n_btn * 2, " x M3 heat-set insert (switch carrier)")));
-    } else {
-        if (n_keys > 0) echo(str("BOM | buttons: ", n_btn * n_keys, " x MX-compatible keyboard switch + 1u keycap (", str_join(btn_key_kinds), ")"));
-    }
-    if (n_leds > 0) echo(str("BOM | buttons: ", n_btn * n_leds, " x ", led_d, " mm dome LED ", btn_led_line, " + front-panel header wires"));
-}
+// (the button panels' count and their bill of materials: in fills.scad, after the panel's row is worked out)
 // fans: the fan fills and modules this part makes, only where they fit (the model leaves them out otherwise),
 // [type, how many, the plate their screws go through: a module, the filler panel, or the frame they are cut into]
 mod_fw = hole_s - R[0] - 6;

@@ -8,7 +8,7 @@ Each case is rendered to STL with the OpenSCAD CLI and must:
   - print no WARNING (or exactly the warning it is meant to trigger),
   - for an adapter: print the summary line, and a bill of materials whose rack screw count
     matches the rack units (6 per U with the EIA pattern),
-  - (BOM cases) print the bill of materials lines they list.
+  - (BOM cases) print the bill of materials lines they list, and not those they rule out.
 The ready-made builds of the web configurator (EXAMPLES in web/src/examples.js) are tested too, so the
 site never offers a build that does not fit. Exit code 1 if anything fails (used by CI).
 """
@@ -109,6 +109,19 @@ CASES = (
     + [("fill/buttons-noled-halo", {"part": "filler", "spare_fill": "buttons", "led_style": "halo", "btn_led": False}, None),
        # the top strip's panel (two side screws) with one key and no LEDs: e.g. a switch for the case lights
        ("fill/buttons-noled-one", {"part": "filler", "spare_fill": "buttons", "btn_count": 1, "btn_led": False}, None)]
+    # a button row of your own (btn_row): every type in a module and in a strip, the small 6 x 6 mm switches,
+    # and a row too wide for a strip (warned, and left out of the bill of materials)
+    + [(f"module/buttons-row-{bt}", {"part": "rack_module", "module_type": "buttons", "btn_type": bt,
+                                      "btn_row": "vent+led_power+power+reset+led_hdd+vent"}, None) for bt in ("mx", "metal")]
+    + [("module/buttons-row-retro", {"part": "rack_module", "module_type": "buttons", "btn_type": "retro",
+                                     "btn_row": "vent+power+led_power+reset+led_hdd"}, None)]
+    + [("fill/buttons-row-mx", {"part": "filler", "spare_fill": "buttons", "btn_row": "power+led_power+led_hdd+reset"}, None),
+       ("module/buttons-retro-6", {"part": "rack_module", "module_type": "buttons", "btn_type": "retro", "tact_size": 6}, None),
+       ("button/carrier-row-6", {"part": "button_carrier", "btn_type": "retro", "tact_size": 6,
+                                 "btn_row": "power+led_power+reset+led_hdd"}, None),
+       ]
+    # the disk trays: a 3.5in hard disk, two 2.5in drives (also the thick 15 mm ones)
+    + [module("hdd"), module("ssd"), ("module/ssd-15", {"part": "rack_module", "module_type": "ssd", "ssd_dims": [69.85, 15, 100.45]}, None)]
     # the perforated cover of a 3.5in floppy bay: every vent pattern and bay fixing
     + [(f"floppy/vent-{st}", {"part": "floppy_cover", "vent_style": st}, None) for st in ("slots", "louvres", "hex", "dots")]
     + [(f"floppy/bay-{f}", {"part": "floppy_cover", "bay_fixing": f}, None) for f in ("tap", "nut", "clearance", "none")]
@@ -172,6 +185,14 @@ CASES = (
        ("bom/floppy-covers-kit", {"part": "assembly", "floppy_covers": 2, "case_view": "none"}, None, ["floppy bay cover: 4 x M3"]),
        ("bom/buttons-noled", {"part": "rack_module", "module_type": "buttons", "btn_type": "metal", "btn_led": False}, None,
         ["metal push button, momentary (power, reset)"]),
+       ("bom/buttons-row", {"part": "rack_module", "module_type": "buttons", "btn_row": "power+reset+power+led_turbo"}, None,
+        ["3 x MX-compatible keyboard switch + 1u keycap (power, reset, power)", "1 x 3 mm dome LED (turbo)"]),
+       ("bom/buttons-row-too-wide", {"part": "filler", "spare_fill": "buttons", "btn_type": "retro",
+                                     "btn_row": "power+led_power+reset+led_hdd+turbo+led_turbo"}, "the button panel needs about", [], ["BOM | buttons:"]),
+       ("bom/hdd", {"part": "rack_module", "module_type": "hdd"}, None,
+        ["disk trays: 4 x 6-32 UNC", "devices (not included): 1 x 3.5in hard disk", "SATA data cable"]),
+       ("bom/ssd", {"part": "rack_module", "module_type": "ssd"}, None,
+        ["disk trays: 8 x M3 x 5 screw", "2 x 2.5in drive (SSD)"]),
        ("bom/fan40-20", {"part": "rack_panel", "panel_fill": "fan40", "fan40_t": 20}, None, ["x M3 x 30 screw"]),
        ("bom/fan40-two", {"part": "rack_module", "module_type": "fan40", "fan_count": 2}, None, ["fans: 2 x 40 mm fan"]),
        ("bom/fan60", {"part": "rack_module", "module_type": "fan60"}, None,
@@ -201,6 +222,8 @@ def literal(v):
         return "true" if v else "false"
     if isinstance(v, (int, float)):
         return f"{v:g}"
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(literal(x) for x in v) + "]"
     return '"' + str(v) + '"'
 
 
@@ -214,6 +237,7 @@ def triangles(stl):
 def run(exe, case):
     name, defines, warn, *more = case
     bom_need = more[0] if more else []
+    bom_none = more[1] if len(more) > 1 else []        # lines that must not be there
     with tempfile.TemporaryDirectory() as tmp:
         stl = Path(tmp) / "out.stl"
         args = [exe, "-o", str(stl)]
@@ -231,6 +255,9 @@ def run(exe, case):
             problems.append(f"expected a warning about '{warn}', got none")
     elif warnings:
         problems.append("; ".join(warnings[:3]))
+    for gone in bom_none:
+        if gone in log:
+            problems.append(f"BOM: '{gone}' should not be there")
     for need in bom_need:
         if need not in log:
             problems.append(f"BOM: no '{need}'")
