@@ -212,6 +212,27 @@
             "part": "rack_module",
             "module_type": "buttons"
         },
+        "modules/buttons-noled": {
+            "part": "rack_module",
+            "module_type": "buttons",
+            "btn_count": "1",
+            "btn_led": "false"
+        },
+        "modules/hdd": {
+            "part": "rack_module",
+            "module_type": "hdd"
+        },
+        "modules/ssd": {
+            "part": "rack_module",
+            "module_type": "ssd"
+        },
+        "modules/cable": {
+            "part": "rack_module",
+            "module_type": "cable"
+        },
+        "modules/nkvm-ks": {
+            "module_type": "nkvm:ks"
+        },
         "modules/patch6": {
             "part": "rack_module",
             "module_type": "patch"
@@ -231,6 +252,9 @@
         "covers/keystone-pass": {
             "part": "keystone_cover",
             "cover_type": "pass"
+        },
+        "covers/floppy-vent": {
+            "part": "floppy_cover"
         },
         "tests/bay-plate": {
             "part": "test_bay"

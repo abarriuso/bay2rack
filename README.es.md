@@ -7,7 +7,7 @@ antigua sigue admitiendo una placa base moderna. **Bay2Rack** es un adaptador pa
 a esas bahías y las convierte en un **mini rack de 6"**, para que una torre antigua sea el corazón de un homelab barato:
 un router con VLANs, switches, KVM por IP, blades de Raspberry Pi y un patch panel, en el frontal de la caja.
 
-![Un sleeper beige de los 90 se despliega: dentro, un servidor moderno; sus bahías de 5,25" se convierten en un rack](docs/video/assemble.gif)
+![Una torre beige de los 90 con un rack de 6" en sus bahías de 5,25": el rack se desmonta, la caja se abre y todo vuelve a montarse](docs/video/bay2rack.webp)
 
 > **[Abre el generador web](https://bay2rack.pages.dev/)** ([copia](https://abarriuso.github.io/bay2rack/) si esa
 > dirección no carga): di qué quieres en las bahías (un ventilador o botones, enchufes o un rack para aparatos), elige
@@ -99,6 +99,7 @@ de 60 / 80 mm de 2U, los de 92 / 120 mm de 3U) que se atornilla a los agujeros d
 | `piblade:pi5+pi5+pi5+pi5` | **Blades de Raspberry Pi de 2U**: hasta cuatro placas de canto, cada una en su aleta, con separadores que se imprimen sin soportes |
 | `nkvm:side` / `nkvm:ks` | **Bahía NanoKVM Lite** con tapa sobre insertos térmicos M3 y el disipador al aire. `side`, **fuera de la caja**: de pie en una montañita, con los puertos abiertos a los lados para enchufar desde fuera; los cables van por fuera o hacia dentro por las ranuras de los extremos; tres piezas (frontal, montañita, tapa), `nkvm_split = false` imprime el frontal y la montañita en una. `ks`, **dentro de la caja**: la red sale por el keystone 1 (`nkvm_keystones = 2` añade un segundo) y el NanoKVM va tumbado justo detrás, con un latiguillo recto de 10 cm (`nkvm_patch`); dos piezas |
 | `dev1`, `dev2` | Bandeja a medida para cualquier dispositivo: indica su ancho, alto y fondo |
+| `hdd`, `ssd` | **Bandejas de disco**: un disco duro de 3,5" (`hdd_dims`, SFF-8301), o dos unidades de 2,5" una sobre otra (`ssd_dims`, SFF-8201), atornilladas por las paredes laterales en los agujeros laterales de la propia unidad, los conectores hacia atrás y rejilla delante; la unidad va en un tubo cerrado apuntalado al frontal |
 | `fan40`, `fan60`, `fan80`, `fan92`, `fan120` | **Paneles de ventiladores**: hasta tres de 40 mm en 1U, dos de 60 mm o uno de 80 mm en 2U, uno de 92 mm o de 120 mm en 3U, tras aberturas redondas o una rejilla hexagonal (`fan_guard`); `fan_count` limita cuántos van lado a lado |
 | `patch` | Patch panel de 1U con los puertos que elijas: `patch` a secas usa `ks_ports_list` / `ks_names`, `patch:rj45m=NAS+hdmi+cover` lleva los suyos (tipo de puerto, `=` su nombre, `_` para un espacio) |
 | `buttons` | Botonera de 1U (ver abajo) |
@@ -106,8 +107,6 @@ de 60 / 80 mm de 2U, los de 92 / 120 mm de 3U) que se atornilla a los agujeros d
 
 Un módulo puede ocupar más de una U (los blades y los ventiladores grandes): el rack se llena desde arriba y un módulo que ya no cabe
 se convierte en un panel ciego.
-
-![Soporte del switch y tapa pasacables de keystone](docs/img/modules.png)
 
 ## Keystones
 
@@ -132,8 +131,13 @@ Un relleno o un módulo de 1U con **botones de encendido y reset** y **LEDs de e
 
 - `mx`: interruptores de teclado normales (compatibles Cherry MX: hueco de 14 mm en placa de 1,5 mm, cualquier tecla 1u).
 - `metal`: los pulsadores metálicos que se venden para cajas de PC, de 12 a 22 mm (`btn_metal_d`), con su anillo LED.
-- `retro`: botones impresos sobre micropulsadores de 12 × 12 mm en un soporte impreso, un POWER grande, RESET y un
-  TURBO opcional (`btn_turbo`) como los PCs beige de los 90, con los LEDs rotulados y líneas decorativas.
+- `retro`: botones impresos sobre micropulsadores en un soporte impreso, un POWER grande, RESET y un
+  TURBO opcional (`btn_turbo`) como los PCs beige de los 90, con los LEDs rotulados y líneas decorativas. Los
+  micropulsadores son de 12 × 12 mm, o los pequeños de 6 × 6 mm de los kits de Arduino (`tact_size = 6`).
+
+`btn_count` da uno o dos botones; `btn_led = false` quita los LEDs, sus agujeros y sus cables (una tecla sola, por
+ejemplo para la iluminación RGB). `btn_row` monta una fila a tu gusto, de izquierda a derecha: botones, LEDs y tramos
+de rejilla, p. ej. `vent+led_power+led_hdd+reset+power`.
 
 Tres diseños de LED, todos imprimibles con la cara frontal sobre la cama:
 
@@ -142,6 +146,14 @@ Tres diseños de LED, todos imprimibles con la cara frontal sobre la cama:
 - `glow`: invisible apagado; el LED atraviesa una piel de 0,6 mm y se ilumina el icono grabado (imprímelo en blanco o natural).
 
 ![Botonera: anillo, halo y brillo oculto](docs/img/buttons.png)
+
+## Tapa para la bahía de disquete
+
+La bahía estrecha de 3,5" de la disquetera lleva una **tapa perforada** (`part = floppy_cover`), atornillada por los
+agujeros laterales de la caja como una unidad. `floppy_covers` la añade al kit y a la vista previa; `fdc_w`, `fdc_h` y
+`fdc_depth` se ajustan a tu caja (SFF-8301 por defecto: 101,6 × 25,4 mm).
+
+![Módulos de rack: soporte del switch, bandejas de disco, una tecla sin LEDs, la tapa de disquete y un pasacables de keystone](docs/img/modules.png)
 
 ## Entra como una unidad
 
@@ -254,14 +266,15 @@ en cada push.
 
 ### El vídeo
 
-Blender 5.2, Cycles (HIP), 1600×900, 60 fps (30 fps más los fotogramas intermedios, `--between`), 17 s.
-`scripts/blender/hero.py` monta la escena a partir de exportaciones GLB del visor web; `scripts/blender/encode.py` hace
-el etalonaje y genera MP4 (H.264), WebM (VP9) y el GIF.
+La web empieza con un vídeo que avanza con el scroll: el homelab, su rack desmontándose tornillo a tornillo, la caja
+abriéndose, el kit sobre la mesa y el PC montado de nuevo, que da paso al configurador. Blender 5.2, Cycles,
+2560×1440, en versión oscura y clara. `scripts/blender/scroll.py` lo monta y lo renderiza (escena, materiales y luces
+de `hero.py`), `scripts/blender/scroll_encode.py` prepara sus fotogramas para la web (`docs/scroll/`).
 
 | | | |
 |---|---|---|
-| ![El sleeper se despliega](docs/img/film/unfold.webp) | ![Un servidor moderno dentro](docs/img/film/server.webp) | ![El frontal del rack](docs/img/film/front.webp) |
-| ![Cables por las ranuras PCI](docs/img/film/cables.webp) | ![Blades de Raspberry Pi en el nodo Proxmox](docs/img/film/pi-cluster.webp) | ![El homelab](docs/img/film/hero.webp) |
+| ![El homelab](docs/img/scroll/homelab.webp) | ![El frontal del rack](docs/img/scroll/front.webp) | ![El rack se desmonta](docs/img/scroll/apart.webp) |
+| ![Dentro de la caja](docs/img/scroll/inside.webp) | ![El kit sobre la mesa](docs/img/scroll/kit.webp) | ![Montado de nuevo](docs/img/scroll/built.webp) |
 
 ## Estructura del repositorio
 
@@ -281,8 +294,10 @@ scripts/render_docs.py   imágenes del README
 scripts/test_models.py   tests del modelo (CI)
 scripts/check_assemblies.py  todos los ejemplos y combinaciones bahías x encaje x frontal, sin avisos (CI)
 scripts/makerworld.py    kit para subir a MakerWorld (scripts/makerworld/: las descripciones)
-scripts/blender/         vídeo: hero.py (escena, materiales, animación), encode.py (etalonaje + MP4 / WebM / GIF);
-                         product.py (las fotos del adaptador de docs/img)
+scripts/bambu_profiles.py  perfiles de impresión de MakerWorld (proyectos de Bambu Studio, cada placa laminada)
+scripts/blender/         el vídeo de la web: scroll.py (el rack se desmonta y se vuelve a montar, versión oscura y
+                         clara), scroll_encode.py (sus fotogramas para la web, docs/scroll/), hero.py (escena,
+                         materiales, luces); gallery.py (los montajes); product.py (las fotos del adaptador)
 web/                     visor y generador web (Cloudflare Pages, Vite + pnpm)
 stl/<familia>/<variante>/  STL listos para imprimir, ver stl/README.md
 docs/BUILD.es.md         guía de montaje: qué comprar, orden de impresión, insertos, montaje, cables y alimentación

@@ -5,10 +5,10 @@
   "bezel-flush": "Exact 5.25in drive bezel, flush with the case front, patch panel cut into the bezel.",
   "bezel-overhang": "Exact 5.25in drive bezel, N U of rack panels overlapping the case front.",
   "panels": "Standalone 6in rack panels for any 6in rack.",
-  "modules": "Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 mm 1U, 60 / 80 mm 2U, 92 / 120 mm 3U), patch and button panels.",
+  "modules": "Rack modules: switch and KVM trays, Raspberry Pi trays and 2U blades, fans (40 mm 1U, 60 / 80 mm 2U, 92 / 120 mm 3U), patch, button and cable panels, 3.5in and 2.5in disk trays, a NanoKVM Lite bay.",
   "bezels": "Bezels for the other PCs, no rack (fit = panel): button panel, vents, 80 or 120 mm fan.",
   "rear": "Printed brackets for two PCI slots: the network cables and the power cable leave the case through them.",
-  "covers": "Keystone covers for unused ports, pushed in from the front.",
+  "covers": "Keystone covers for unused ports, pushed in from the front, and a perforated cover for a 3.5in floppy bay.",
   "tests": "Small test prints: check them before printing a full adapter."
  },
  "variants": [
@@ -32,8 +32,8 @@
     "drive bay: 2 x M3 x 5 pan head  +  2 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "filler panels: 2 x M5 x 10 button head  +  2 x M5 heat-set insert (hole 6.4 x 9.5 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -57,8 +57,8 @@
     "drive bay: 4 x M3 x 5 pan head  +  4 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "filler panels: 2 x M5 x 10 button head  +  2 x M5 heat-set insert (hole 6.4 x 9.5 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -82,8 +82,8 @@
     "drive bay: 6 x M3 x 5 pan head  +  6 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "filler panels: 2 x M5 x 10 button head  +  2 x M5 heat-set insert (hole 6.4 x 9.5 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -107,8 +107,8 @@
     "drive bay: 8 x M3 x 5 pan head  +  8 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "filler panels: 2 x M5 x 10 button head  +  2 x M5 heat-set insert (hole 6.4 x 9.5 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -182,8 +182,8 @@
    "bom": [
     "drive bay: 2 x M3 x 5 pan head  +  2 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -204,8 +204,8 @@
     "rack accessories: 6 x M5 x 10 button head  +  6 x M5 heat-set insert (hole 6.4 x 9.5 mm)",
     "drive bay: 4 x M3 x 5 pan head  +  4 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -226,8 +226,8 @@
     "rack accessories: 12 x M5 x 10 button head  +  12 x M5 heat-set insert (hole 6.4 x 9.5 mm)",
     "drive bay: 6 x M3 x 5 pan head  +  6 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -301,7 +301,7 @@
    ],
    "bom": [
     "drive bay: 2 x M3 x 5 pan head  +  2 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
-    "buttons: 1 x Cherry MX compatible keyboard switch + 1u keycap (power)",
+    "buttons: 1 x MX-compatible keyboard switch + 1u keycap (power)",
     "buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires"
    ]
   },
@@ -361,9 +361,9 @@
    ],
    "bom": [
     "drive bay: 6 x M3 x 5 pan head  +  6 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
-    "buttons: 2 x Cherry MX compatible keyboard switch + 1u keycap (power, reset)",
-    "buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires",
-    "fans: 1 x 80 mm fan (80 x 80 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header)"
+    "fans: 1 x 80 mm fan (80 x 80 x 25) + 4 x fan screw (self-tapping, they come with the fan) (5 or 12 V, to a fan header)",
+    "buttons: 2 x MX-compatible keyboard switch + 1u keycap (power, reset)",
+    "buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires"
    ]
   },
   {
@@ -400,8 +400,8 @@
    "bom": [
     "rack panel: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -735,8 +735,93 @@
    ],
    "bom": [
     "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
-    "buttons: 2 x Cherry MX compatible keyboard switch + 1u keycap (power, reset)",
+    "buttons: 2 x MX-compatible keyboard switch + 1u keycap (power, reset)",
     "buttons: 2 x 3 mm dome LED (power, disk activity) + front-panel header wires"
+   ]
+  },
+  {
+   "path": "modules/buttons-noled",
+   "family": "modules",
+   "title": "Button panel: one MX key, no LEDs (1U)",
+   "params": {
+    "part": "rack_module",
+    "module_type": "buttons",
+    "btn_count": 1,
+    "btn_led": false
+   },
+   "files": [
+    "modules/buttons-noled.stl"
+   ],
+   "bom": [
+    "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
+    "buttons: 1 x MX-compatible keyboard switch + 1u keycap (power)"
+   ]
+  },
+  {
+   "path": "modules/hdd",
+   "family": "modules",
+   "title": "3.5in hard disk tray (1U)",
+   "params": {
+    "part": "rack_module",
+    "module_type": "hdd"
+   },
+   "files": [
+    "modules/hdd.stl"
+   ],
+   "bom": [
+    "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
+    "disk trays: 4 x 6-32 UNC x 1/4in screw (3.5in drive screws - most cases come with them)",
+    "devices (not included): 1 x 3.5in hard disk"
+   ]
+  },
+  {
+   "path": "modules/ssd",
+   "family": "modules",
+   "title": "Two 2.5in drives (SSD), one over the other (1U)",
+   "params": {
+    "part": "rack_module",
+    "module_type": "ssd"
+   },
+   "files": [
+    "modules/ssd.stl"
+   ],
+   "bom": [
+    "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
+    "disk trays: 8 x M3 x 5 screw (2.5in drive screws)",
+    "devices (not included): 2 x 2.5in drive (SSD)"
+   ]
+  },
+  {
+   "path": "modules/cable",
+   "family": "modules",
+   "title": "Cable pass-through panel (1U)",
+   "params": {
+    "part": "rack_module",
+    "module_type": "cable"
+   },
+   "files": [
+    "modules/cable.stl"
+   ],
+   "bom": [
+    "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)"
+   ]
+  },
+  {
+   "path": "modules/nkvm-ks",
+   "family": "modules",
+   "title": "NanoKVM Lite bay inside the case, Ethernet through a keystone (1U, module + lid)",
+   "params": {
+    "module_type": "nkvm:ks"
+   },
+   "files": [
+    "modules/nkvm-ks/module.stl",
+    "modules/nkvm-ks/lid.stl"
+   ],
+   "bom": [
+    "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
+    "NanoKVM bay lid: 4 x M3 x 8 countersunk  +  4 x M3 heat-set insert (hole 4.2 x 5.7 mm)",
+    "NanoKVM bay: 1 x RJ45 keystone coupler (female-female)  +  1 x 10 cm patch cable (keystone to NanoKVM)",
+    "devices (not included): 1 x NanoKVM Lite"
    ]
   },
   {
@@ -753,8 +838,8 @@
    "bom": [
     "rack module: 6 x M5 x 10 button head  (into the adapter's fixings - nothing else to buy)",
     "keystones: 3 x metal / shielded RJ45 keystone",
-    "keystones: 2 x printed keystone cover",
-    "keystones: 1 x printed cable pass-through cover"
+    "keystones: 1 x printed keystone cover",
+    "keystones: 2 x printed cable pass-through cover"
    ]
   },
   {
@@ -812,6 +897,20 @@
     "covers/keystone-pass.stl"
    ],
    "bom": []
+  },
+  {
+   "path": "covers/floppy-vent",
+   "family": "covers",
+   "title": "Perforated cover for a 3.5in floppy bay",
+   "params": {
+    "part": "floppy_cover"
+   },
+   "files": [
+    "covers/floppy-vent.stl"
+   ],
+   "bom": [
+    "floppy bay cover: 2 x M3 x 5 pan head  +  2 x M3 heat-set insert (hole 4.2 x 5.7 mm)"
+   ]
   },
   {
    "path": "tests/bay-plate",

@@ -6,8 +6,6 @@ Raspberry Pi blades and a patch panel, right in the front of the case.
 
 It screws into the bays like a drive. The rack accessories screw into the adapter.
 
-**About the photos:** the real photos show the first version of the adapter, 2 bays: 1U for the switch plus the patch panel as a separate panel. The files here are the current version, which adds grooves for the metal tabs between the bays and stiffer side walls (see the renders).
-
 **Work in progress, help welcome.** This is an ongoing project. If something doesn't fit your case, a part prints badly or you find a defect, tell me in the comments or open an issue on GitHub (https://github.com/abarriuso/bay2rack/issues), with photos and your case model if you can. Measurements of other cases and rack gear, new modules and fixes are welcome as pull requests.
 
 **Configure it in your browser, with a 3D preview of the case:** https://bay2rack.pages.dev/
@@ -20,16 +18,24 @@ Source and docs: https://github.com/abarriuso/bay2rack
 - **Adapters**: 2, 3 and 4 bays (1U, 2U and 3U inside the bays plus a strip for a filler), and a 3-bay version with
   an exact 5.25" bezel and a 6-port patch panel.
 - **Fillers** for the strip: 6 keystones, vents, blank.
-- **Rack modules** (1U): Mercusys MS105G switch, UniFi Flex Mini, UniFi Express, JetKVM + NanoKVM, Raspberry Pi 5,
-  three 40 mm fans, 6-port patch panel, power / reset buttons with MX switches. **2U**: four Raspberry Pi on edge,
-  two 60 mm fans, one 80 mm fan. **3U**: one 92 mm or 120 mm fan.
-  In the web configurator too: a **NanoKVM Lite bay** (standing outside the case, or inside it behind a keystone),
-  labels, and trays for your own devices.
-- **Bezels without a rack**: 80 or 120 mm fan, power / reset buttons, vents, for the other PCs of the homelab.
+- **Rack modules, 1U**: 5-port switch (MS105G size), UniFi Flex Mini, UniFi Express, KVM over IP trays (JetKVM +
+  NanoKVM, two JetKVM, two NanoKVM), a NanoKVM Lite bay with its lid, Raspberry Pi trays (one Pi 5 / 4 / 3, two
+  with PoE HATs, a Zero), a 3.5" hard disk tray, two 2.5" SSDs one over the other, three 40 mm fans, a 6-port patch
+  panel, power / reset buttons with MX switches and LEDs, a single button without LEDs (for the RGB, say), a cable
+  pass-through, vented and blank panels.
+  **2U**: four Raspberry Pi on edge, a 12-port patch panel, two 60 mm fans, one 80 mm fan. **3U**: one 92 mm or
+  120 mm fan.
+- **Bezels without a rack**, for the other PCs of the homelab: a power key, vents, an 80 mm fan (with or without
+  power / reset keys), a 120 mm fan.
+- **Floppy bay cover**: a perforated cover for the narrow 3.5" bay, screwed in like a drive.
 - **Keystone covers** (blank and cable pass-through) and **PCI-slot brackets** to bring the cables in from the back.
-- **Test pieces**: print these first and check them against your case. If the keystone jack, the sleeve or an insert comes out tight or loose, change it in the "Adjust after the test prints" step of the web configurator before printing the rest.
+- **Test pieces**: print these first and check them against your case. If the keystone jack, the sleeve, an insert
+  or a button comes out tight or loose, change it in the "Adjust after the test prints" step of the web configurator
+  before printing the rest.
+- **Print profiles** for the Bambu Lab A1 mini (PETG, 0.20 mm): the 3-bay kit on five plates (tests first), every
+  rack module, and the bezels and the floppy cover.
 
-Anything else (other bay counts, other switches, your own device sizes, M3/M4/M6/10-32/12-24 screws, nuts
+Anything else (other bay counts, other switches, your own device sizes, retro printed buttons or metal push buttons, your own button row, M3/M4/M6/10-32/12-24 screws, nuts
 instead of inserts...) is in the parametric model: use the web configurator, or open the .scad file in OpenSCAD.
 
 ## Print
