@@ -16,7 +16,7 @@ function watchErrors(page) {
 
 test('the page has its words before any script, and the files search engines read', async ({ page, request }) => {
   const html = await (await request.get('/')).text();
-  expect(html).toContain('into a 6" mini rack with 3D-printed parts');
+  expect(html).toContain('Printed parts for the 5.25" bays of an old PC case');
   expect(html).toContain('hreflang="es"');
   expect(html).toContain('"@type": "SoftwareApplication"');
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap:');
@@ -33,7 +33,7 @@ test('/es/ is Spanish, its scripts and images load from one folder up', async ({
   const errors = watchErrors(page);
   await page.goto('/es/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(page.locator('.lead')).toHaveText(/Convierte las bahías/);
+  await expect(page.locator('.lead')).toHaveText(/Piezas impresas para las bahías/);
   await expect(page.locator('#steps .step h4').first()).toHaveText(/¿Qué quieres poner/);
   expect(errors).toEqual([]);
 });
@@ -50,14 +50,14 @@ test('the film follows the scroll: each text comes in at its frames', async ({ p
     const span = f.offsetHeight - st.offsetHeight - f.querySelector('.film-coda').offsetHeight - f.querySelector('.film-assemble').offsetHeight;
     window.scrollTo(0, f.offsetTop + span * 0.4);
   });
-  await expect(page.locator('.beat.on h2')).toHaveText(/Every unit/);
+  await expect(page.locator('.beat.on h2')).toHaveText(/One module per slot/);
   await expect(page.locator('.beat.on')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
 // The big frames (1600 px, one for every frame of the film: 21 MB) are asked for around the scroll position only: a
 // visitor who never scrolls the film gets a first stretch of them, one who does gets the ones on the way. From the
-// second text on, a key skips the film.
+// second text on, the header's key skips the film.
 test('a film nobody scrolls stays light, and can be skipped', async ({ page }) => {
   const fine = new Set();
   page.on('request', (r) => { if (/\/scroll\/\w+\/1600\//.test(r.url())) fine.add(r.url()); });
@@ -67,7 +67,6 @@ test('a film nobody scrolls stays light, and can be skipped', async ({ page }) =
   expect(fine.size).toBeGreaterThan(0);
   expect(fine.size).toBeLessThan(60);
   expect([...fine][0]).toMatch(/\.webp\?v=\w+$/);          // (under the film's version: kept long, new after an encode)
-  await expect(page.locator('.film-skip')).toBeHidden();
   await page.evaluate(() => {
     const f = document.querySelector('#film');
     document.documentElement.style.scrollBehavior = 'auto';
@@ -76,7 +75,7 @@ test('a film nobody scrolls stays light, and can be skipped', async ({ page }) =
   await expect(page.locator('#film')).toHaveClass(/rolling/);
   await expect.poll(() => fine.size).toBeGreaterThan(60);
   expect(fine.size).toBeLessThan(400);
-  await page.locator('.film-skip').click();
+  await page.locator('.top-actions a[href="#configurator"]').click();
   await expect(page.locator('#film')).toHaveClass(/merged/);
   await expect(page.locator('#configurator')).toBeInViewport({ ratio: 0.9 });
 });
@@ -174,7 +173,7 @@ test('the film ends inside the configurator', async ({ page }) => {
   });
   await expect(page.locator('#film')).toHaveClass(/closing/);
   await expect.poll(() => page.locator('.film-stage').evaluate((s) => +s.style.getPropertyValue('--k'))).toBeGreaterThan(0.99);
-  await expect(page.locator('.beat.on h2')).toHaveText(/Now, yours/);
+  await expect(page.locator('.beat.on h2')).toHaveText(/Open source/);
   // the 3D view lies exactly where the coda's window is, at the moment the stage lets go
   // (measured once the page has settled there: a busy machine lays the stage out a frame late - the offsets are in
   // the message when it does not line up)
@@ -305,7 +304,7 @@ test('the film keeps its place when the window changes size', async ({ page }) =
     const span = f.offsetHeight - st.offsetHeight - f.querySelector('.film-coda').offsetHeight - f.querySelector('.film-assemble').offsetHeight;
     window.scrollTo(0, f.offsetTop + span * 0.4);
   });
-  await expect(page.locator('.beat.on h2')).toHaveText(/Every unit/);
+  await expect(page.locator('.beat.on h2')).toHaveText(/One module per slot/);
   const progress = () => page.locator('#filmBar').evaluate((b) => +(b.style.transform.match(/scaleX\(([\d.]+)\)/)?.[1] ?? 0));
   // (the picture glides after the scroll: the place is read once it has settled)
   let seen = -1;
@@ -313,7 +312,7 @@ test('the film keeps its place when the window changes size', async ({ page }) =
   const before = seen;
   await page.setViewportSize({ width: 1000, height: 560 });    // (as a zoom does: the svh of the film change too)
   await expect.poll(async () => Math.abs((await progress()) - before)).toBeLessThan(0.02);
-  await expect(page.locator('.beat.on h2')).toHaveText(/Every unit/);
+  await expect(page.locator('.beat.on h2')).toHaveText(/One module per slot/);
 });
 
 // the blueprint and the explode: on, off, and nothing breaks

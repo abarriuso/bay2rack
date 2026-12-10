@@ -93,37 +93,9 @@
 }
 .film:is(.nearing, .closing) .stacked .beat:last-child { translate: none; scale: none; }
 
-/* The way past the film: a quiet line of small type at the foot of the stage, by its progress bar, as a player's
-   "skip" (upright, at its top: the texts are at the foot), from the second text on. No box: it is there for whoever
-   looks for it, and it comes up under the pointer or the keyboard. */
-.film-keys {
-  position: absolute; z-index: 2; right: max(var(--gutter-r), calc((100% - var(--page)) / 2 + var(--gutter-r))); bottom: 14px;
-  display: flex; align-items: center; gap: 20px; pointer-events: none;
-}
-.film-keys > * { pointer-events: auto; }
-/* the key for the sounds (film.js): a speaker, crossed out while they cannot be heard - the same quiet ink */
-.film-sound { -webkit-appearance: none; appearance: none; background: none; border: 0; margin: 0 -6px 0 0; cursor: pointer;
-  padding: 6px !important; }
-.film-sound svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 0 3px var(--film-bg)); }
-.film-sound .off, .film-sound.muted .on { display: none; }
-.film-sound.muted .off { display: inline; }
-.film-skip, .film-sound {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; text-decoration: none;
-  /* (on a plate of the page's own ground, nearly solid: 4.5:1 over any part of the picture, the PC's light one too) */
-  background: var(--ground); background: color-mix(in srgb, var(--ground) 84%, transparent);
-  font: 500 11px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
-  text-shadow: 0 0 6px var(--film-bg), 0 0 2px var(--film-bg);   /* (legible over a light part of the picture too) */
-  opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s, color .15s;
-}
-:is(.film-skip, .film-sound) span:first-child { border-bottom: 1px solid transparent; transition: border-color .15s; }
-/* (whole, not see-through: the quiet ink over the picture is 4.5:1 only at full strength) */
-.film.rolling .film-skip, .film:is(.rolling, .closing):not(.merged) .film-sound { opacity: 1; visibility: visible; transition-delay: 0s; }
-.film-skip:hover, .film-skip:focus-visible, .film:not(.merged) .film-sound:is(:hover, :focus-visible) { color: var(--ink); opacity: 1; visibility: visible; transition-delay: 0s; }
-:is(.film-skip, .film-sound):is(:hover, :focus-visible) span:first-child { border-color: currentColor; }
-/* (the keyboard on one: on screen at once, not fading in under the focus ring) */
-:is(.film-skip, .film-sound):focus-visible { outline-offset: 4px; transition: none; }
-.film.plain .film-keys { display: none; }
-@media (max-aspect-ratio: 4/3) { .film-keys { bottom: auto; top: var(--s-2); } }
+/* the key for the sounds (film.js) is in the header: a speaker, crossed out while they cannot be heard */
+.top-sound .off, .top-sound.muted .on { display: none; }
+.top-sound.muted .off { display: inline; }
 
 /* The configurator right under the film: film.js lifts it (--merge-y) so that where the stage lets go its 3D view lies
    exactly where the coda's window is. Till then it waits under the stage, unseen and out of the pointer's way; there

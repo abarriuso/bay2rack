@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bay2Rack · old PC case → 6" homelab rack</title>
-  <meta name="description" content="Turn the 5.25 inch bays of an old PC case into a 6 inch mini rack for a cheap homelab: router with VLANs, switches, KVM, Raspberry Pi 5 blades, patch panel. Configure it, see it mounted in 3D and download every STL in your browser.">
-  <meta property="og:title" content="Bay2Rack · old PC case → 6&quot; homelab rack">
+  <title>Bay2Rack · 3D-printed parts for the 5.25" bays of old PC cases</title>
+  <meta name="description" content="Open-source 3D-printed parts to reuse old PC cases with today's hardware: fans, power buttons, disk bays, network switches, audio, USB or network ports and cable pass-throughs in the 5.25&quot; bays, or a 6&quot; mini rack. Configure it in the browser, with test pieces to check the fit first.">
+  <meta property="og:title" content="Bay2Rack · 3D-printed parts for the 5.25&quot; bays of old PC cases">
   <meta property="og:image" content="https://bay2rack.pages.dev/img/og.jpg">
-  <meta property="og:description" content="Turn the 5.25 inch bays of an old PC case into a 6 inch mini rack for a cheap homelab. Configure it, see it in 3D and download every STL in your browser.">
+  <meta property="og:description" content="Open-source 3D-printed parts to reuse old PC cases with today's hardware: fans, power buttons, disk bays, network switches, audio, USB or network ports and cable pass-throughs in the 5.25&quot; bays, or a 6&quot; mini rack. Configure it in the browser, with test pieces to check the fit first.">
   <meta property="og:url" content="https://bay2rack.pages.dev/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -83,6 +83,7 @@
     </nav>
     <div class="top-actions">
       <a class="btn small" href="#configurator" data-i18n="nav_build"></a>
+      <button class="icon-btn top-sound muted" type="button" data-quiet data-i18n-tip="sound_unmute" data-i18n-aria="sound_unmute" aria-label="Sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
       <button id="theme" class="icon-btn" type="button" data-i18n-tip="theme" data-i18n-aria="aria_theme" aria-label="Theme"></button>
       <button id="lang" class="icon-btn text" type="button">ES</button>
       <a class="icon-btn" href="https://github.com/abarriuso/bay2rack" aria-label="Source code" data-i18n-aria="source_tip" data-i18n-tip="source_tip" data-icon="github"></a>
@@ -99,10 +100,6 @@
         <div class="film-shade" aria-hidden="true"></div>
         <div class="film-window" aria-hidden="true"></div>
         <p class="film-wait" aria-hidden="true"><span data-i18n="film_wait"></span></p>
-        <div class="film-keys">
-          <button class="film-sound muted" type="button" data-quiet data-i18n-tip="sound_unmute" data-i18n-aria="sound_unmute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
-          <a class="film-skip" href="#configurator"><span data-i18n="film_skip"></span><span aria-hidden="true">↓</span></a>
-        </div>
         <ol class="film-beats">
           <li class="beat on">
             <h1 data-i18n="hero_title"></h1>

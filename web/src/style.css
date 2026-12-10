@@ -188,8 +188,10 @@ button:disabled { opacity: .45; cursor: default; }
    in the middle and the text sits at the foot */
 @media (max-aspect-ratio: 4/3) {
   .film-still { object-position: 50% 50%; }
-  .film-shade { background: linear-gradient(0deg, var(--film-bg) 0%, transparent 62%);
-    background: linear-gradient(0deg, color-mix(in srgb, var(--film-bg) 94%, transparent) 0%, color-mix(in srgb, var(--film-bg) 66%, transparent) 36%, transparent 62%); }
+  /* (the texts take up to the lower half of a phone: the shade is near solid under all of it, so the quiet ink reads
+     over the light case too, and fades out above it) */
+  .film-shade { background: linear-gradient(0deg, var(--film-bg) 0%, var(--film-bg) 46%, transparent 78%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--film-bg) 96%, transparent) 0%, color-mix(in srgb, var(--film-bg) 90%, transparent) 46%, color-mix(in srgb, var(--film-bg) 55%, transparent) 62%, transparent 78%); }
   /* the foot of the stage: clear of the home indicator where the stage reaches it (the app on the home screen) */
   .beat { top: auto; bottom: max(clamp(20px, 6svh, 56px), env(safe-area-inset-bottom, 0px)); left: var(--gutter-l); right: var(--gutter-r); width: auto; max-width: 46ch; transform: translateY(18px); }
   .beat.on { transform: none; }
@@ -680,7 +682,6 @@ button:disabled { opacity: .45; cursor: default; }
   /* (as the page opens the stage is still under the header, not stuck yet: its foot is the header's height below the
      screen, so the first text - the hint at its foot - sits that much higher) */
   .film-beats > .beat:first-child { bottom: calc(max(clamp(20px, 6svh, 56px), env(safe-area-inset-bottom, 0px)) + var(--top-h)); }
-  html:not(.head-off) .film-keys { top: calc(var(--top-h) + var(--s-2)); }
   /* (no snapping onto the one-screen configurator: it held the page there, a little scroll up went back down) */
   /* the configurator takes the whole screen (no header, Safari's bars already folded by the scroll down) */
   .layout { padding-inline: 0; gap: 0; }
@@ -758,6 +759,11 @@ button:disabled { opacity: .45; cursor: default; }
   .top .wordmark { font-size: 17px; }
   .top-actions { gap: 2px; }
 }
+/* below 380 px the four keys (sounds, theme, language, source) do not fit by the name: the source code's goes, it is
+   in the footer too */
+@media (max-width: 379px) {
+  .top-actions .icon-btn[href*="github.com"] { display: none; }
+}
 @media (max-width: 600px) {
   .top { gap: var(--s-2); }
   /* the choice cards as rows (picture, then the name over its line): three side by side were too narrow to read */
@@ -826,7 +832,4 @@ button:disabled { opacity: .45; cursor: default; }
   .panel-head .mini { width: 34px; height: 34px; position: relative; }
   .panel-head .mini::after { content: ''; position: absolute; inset: -5px -2px; }
   /* (and the film's keys - skip to the editor, the sounds: 44 px to a finger, the same size to the eye) */
-  :is(.film-skip, .film-sound) { position: relative; }
-  .film-skip::after { content: ''; position: absolute; inset: -9px -4px; }
-  .film-sound::after { content: ''; position: absolute; inset: -7px; }
 }
