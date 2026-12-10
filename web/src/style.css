@@ -89,6 +89,9 @@ img { max-width: 100%; }
 button, select, input { font: inherit; color: inherit; }
 code { font-family: var(--f-mono); font-size: .78em; font-stretch: 87.5%; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+/* (a place the page moves the focus to - the configurator after its link, a section - is not a control: no ring
+   round all of it) */
+[tabindex="-1"]:focus { outline: none; }
 .ico { display: inline-flex; }
 .ico svg { width: 100%; height: 100%; }
 /* (fixed: reached by the keyboard from the foot of the page too, it is on screen there) */
@@ -123,6 +126,9 @@ code { font-family: var(--f-mono); font-size: .78em; font-stretch: 87.5%; }
 .pill:hover:not(:disabled), .icon-btn:hover { border-color: var(--ink-3); }
 button:disabled { opacity: .45; cursor: default; }
 
+/* the sounds' key of the 3D view's bar: only where the header (and its own key) goes away, a phone's one-screen
+   configurator (below) */
+.viewer #sound { display: none; }
 /* ------------------------------------------------------------ header */
 .top {
   position: sticky; top: 0; z-index: 30;
@@ -162,9 +168,12 @@ button:disabled { opacity: .45; cursor: default; }
   position: absolute; top: 50%; left: max(var(--gutter-l), calc((100% - var(--page)) / 2 + var(--gutter)));
   width: min(52ch, 38%); display: grid; gap: var(--s-4); color: var(--ink);
   opacity: 0; transform: translateY(calc(-50% + 18px)); pointer-events: none;
-  transition: opacity .32s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
+  /* (one text at a time: the one going fades out quickly, the next waits until it has gone - crossed, the two big
+     headings showed through each other) */
+  transition: opacity .16s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.beat.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+.beat.on { opacity: 1; transform: translateY(-50%); pointer-events: auto;
+  transition: opacity .3s ease .16s, transform .5s cubic-bezier(.2, .8, .2, 1) .16s; }
 /* (a link of a text that has the keyboard focus is never invisible: film.js takes the film to it) */
 .beat:focus-within { opacity: 1; }
 /* (the second size of each big heading: its longest word, BAY2RACK about 6.9 em, never wider than a phone's column) */
@@ -707,6 +716,8 @@ button:disabled { opacity: .45; cursor: default; }
      and the header is away (the corner's key is the way out) */
   html.locked, html.view-full, html:is(.locked, .view-full) body { overflow: hidden; overscroll-behavior: none; }
   html:is(.locked, .view-full) .top { transform: translateY(-100%); }
+  /* (the header, and its sounds key, away: the 3D view's bar has one) */
+  .viewer #sound { display: inline-flex; }
   html:is(.locked, .view-full) .viewer :is(.tabs, .legend, .vx-corner) { translate: none; }
   html:is(.locked, .view-full) #view canvas { touch-action: none !important; }
   html.locked .panel { overscroll-behavior-y: contain; }
