@@ -5,6 +5,12 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- The site's texts say what the project is: open-source printed parts that put the 5.25" bays of an old PC case to
+  work with a modern PC inside (fans, buttons, disk trays, switches, ports, cable pass-throughs or a 6" rack), that
+  fit almost any case (SFF-8551 holes) and that come with test pieces to check the fit first. No slogans. The film's
+  floating keys are gone: the configurator is the header's key, the sounds' speaker is in the header (its source-code
+  key leaves it below 380 px, it is in the footer). On a phone the film's texts sit on a near-solid shade: the grey
+  lead was unreadable over the light case.
 - CI on every push to `dev` and `main` and on every pull request, with no path filter, so the model and web tests
   always report; it also rebuilds `stl/` and fails when the committed STLs no longer match the model
   (`scripts/check_stl.py`). `main` is protected: merging needs both checks green.

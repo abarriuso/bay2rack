@@ -1439,9 +1439,9 @@ export async function startFilm(pageReady = Promise.resolve()) {
   });
 
   // The sounds of the build: a browser lets a page make them only after a click or a key on it, never for a scroll.
-  // The film has a quiet key for them by the one that skips it, all along: a speaker that says whether they can be
-  // heard now (crossed out until the page may make them, or while they are off), and turns them on or off.
-  const key = root.querySelector('.film-sound');
+  // The header has a key for them: a speaker that says whether they can be heard now (crossed out until the page may
+  // make them, or while they are off), and turns them on or off.
+  const key = document.querySelector('.top-sound');
   const hush = () => {
     const on = audible();
     root.classList.toggle('hush', soundOn() && !on);
@@ -1460,7 +1460,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
     setSound(true);
     setTimeout(() => softly(0.6, () => sfx.snap(0, 1)), 80);
   });
-  // "Configure yours", the key that skips the film (and the header's key, the link that skips to the configurator, from
+  // "Open the configurator", the keys that skip the film (the header's too, the link that skips to the configurator, from
   // above it): the page goes on to where the film has given way
   for (const a of document.querySelectorAll('a[href="#configurator"]')) a.addEventListener('click', (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
