@@ -2,6 +2,8 @@
 
 *[Read in English](README.md)* · [![Model tests](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml/badge.svg)](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml)
 
+**[→ Abrir el generador web](https://bay2rack.pages.dev/)** · [STL listos](stl/README.md) · [Guía de montaje](docs/BUILD.es.md) · [Cajas compatibles](docs/CASES.es.md) · [Descargas](https://github.com/abarriuso/bay2rack/releases/latest) · [Cambios](CHANGELOG.md)
+
 Las torres traían bahías de 5,25" para los lectores de CD. Las cajas nuevas ya no, pero el ATX no ha cambiado: esa caja
 antigua sigue admitiendo una placa base moderna. **Bay2Rack** es un adaptador paramétrico en OpenSCAD que se atornilla
 a esas bahías y las convierte en un **mini rack de 6"**, para que una torre antigua sea el corazón de un homelab barato:
@@ -20,6 +22,8 @@ un router con VLANs, switches, KVM por IP, blades de Raspberry Pi y un patch pan
 >
 > **¿Vas a montarlo?** La [guía de montaje](docs/BUILD.es.md) explica qué comprar, el orden de impresión, los
 > insertos, el montaje y los cables y la alimentación.
+
+[![El generador web: las preguntas a la izquierda y, a la derecha, el rack montado en una torre beige con los cables de cada VLAN](docs/img/configurator.jpg)](https://bay2rack.pages.dev/)
 
 > **En desarrollo.** ¿Has encontrado un defecto, una pieza que no encaja en tu caja o un problema al imprimir?
 > [Abre un issue](https://github.com/abarriuso/bay2rack/issues) con fotos y el modelo de tu caja. Se agradecen pull requests con medidas de otras cajas

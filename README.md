@@ -2,6 +2,8 @@
 
 *[Leer en español](README.es.md)* · [![Model tests](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml/badge.svg)](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml)
 
+**[→ Open the web generator](https://bay2rack.pages.dev/)** · [Ready-made STLs](stl/README.md) · [Build guide](docs/BUILD.md) · [Compatible cases](docs/CASES.md) · [Releases](https://github.com/abarriuso/bay2rack/releases/latest) · [Changelog](CHANGELOG.md)
+
 Towers used to come with 5.25" bays for CD drives. New cases don't, but ATX hasn't changed: that old case still
 takes a modern motherboard. **Bay2Rack** is a parametric OpenSCAD adapter that screws into those bays and turns them
 into a **6" mini rack**, so an old tower becomes the heart of a cheap homelab: a router with VLANs, switches,
@@ -19,6 +21,8 @@ KVM over IP, Raspberry Pi blades and a patch panel, right in the front of the ca
 >
 > **Building one?** The [build guide](docs/BUILD.md) covers what to buy, the print order, the inserts, the
 > assembly and the cables and power.
+
+[![The web generator: the questions on the left and, on the right, the rack mounted in a beige tower with the cables of each VLAN](docs/img/configurator.jpg)](https://bay2rack.pages.dev/)
 
 > **Work in progress.** Found a defect, a part that doesn't fit your case or a print problem? [Open an issue](https://github.com/abarriuso/bay2rack/issues)
 > with photos and your case model. Measurements of other cases and rack gear, new modules and fixes are welcome as
