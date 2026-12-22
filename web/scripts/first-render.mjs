@@ -18,7 +18,7 @@ const page = await browser.newPage();
 await page.goto(url);
 await page.waitForFunction(() => !!window.__b2r?.S?.scadSum, null, { timeout: 60_000 });
 const r = await page.evaluate(async () => {
-  const E = await import('/src/engine.js');
+  const E = await import('/src/core/engine.js');
   const { S } = window.__b2r;
   await E.startEngine();
   for (let i = 0; i < 600 && S.engine !== 'ready'; i++) await new Promise((ok) => setTimeout(ok, 100));

@@ -1,0 +1,102 @@
+/* The page round the editor: the header, the stage (the film, then the 3D view), the builds, the glossary. */
+html { scroll-padding-top: var(--head); text-size-adjust: 100%; background: var(--bg); }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)); }
+.skip { position: fixed; z-index: 80; left: 12px; top: -60px; padding: 10px 14px; border-radius: var(--r-s); background: var(--ink); color: var(--panel); }
+.skip:focus { top: 8px; }
+
+/* ---------------------------------------------------------------- header */
+.top { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; gap: 4px; height: var(--head); padding: 0 12px 0 20px; background: var(--panel); border-bottom: 1px solid var(--line); transition: background .2s, border-color .2s; }
+.in-film .top { background: linear-gradient(color-mix(in srgb, var(--wall) 78%, transparent), transparent) border-box no-repeat; border-color: transparent; }
+.brand { margin-right: 24px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+.top nav { display: flex; gap: 22px; margin-right: auto; font-size: 15px; font-weight: 500; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+.view-full .top { display: none; }
+
+/* ---------------------------------------------------------------- the stage */
+.show { position: relative; }
+.stage { position: sticky; top: 0; z-index: 1; height: 100vh; height: 100lvh; overflow: hidden; background: var(--wall); }
+.reel { height: 620vh; height: 620svh; pointer-events: none; }
+.panel { z-index: 2; width: var(--panel-w); margin-left: auto; border-left: 1px solid var(--line); }
+.still, .film { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+/* (the same place for the picture as film.js pictureRect) */
+.still { object-fit: cover; object-position: 63% 50%; }
+.film { opacity: 0; }
+.film.on { opacity: 1; }
+/* the film gives way to the 3D view, in the same place */
+.stage .viewer { opacity: 0; visibility: hidden; transition: opacity .5s ease-out, visibility 0s .5s; }
+.stage.live .viewer { opacity: 1; visibility: visible; transition-delay: 0s; }
+.stage:not(.live) .viewer, html:not(.working):not(.view-full) .viewer { pointer-events: none; }
+/* its keys, once it is the editor's */
+.viewer > :is(.view-bar, .floatbar, .legend) { transition: opacity .25s; }
+html:not(.working):not(.view-full) .viewer > :is(.view-bar, .floatbar, .legend, .status) { opacity: 0; pointer-events: none; }
+html:not(.working):not(.view-full) .viewer > :is(.view-bar, .floatbar) > * { pointer-events: none; }
+
+/* the film's texts: on the wall, over a little of its colour */
+.beats { position: absolute; z-index: 2; inset: 0; pointer-events: none; transition: opacity .25s; }
+.beats::before { content: ''; position: absolute; inset: 0 auto 0 0; width: min(60%, 900px); background: linear-gradient(90deg, var(--wall), color-mix(in srgb, var(--wall) 72%, transparent) 45%, transparent); opacity: .9; }
+.beats > li {
+  position: absolute; left: clamp(20px, calc((100vw - 1400px) / 2), 6vw); top: 50%; display: grid; justify-items: start; gap: 12px; width: min(30rem, 36vw); padding-left: 20px;
+  opacity: 0; visibility: hidden; transform: translateY(calc(-50% + 14px)); transition: opacity .16s ease-in, transform 0s .16s, visibility 0s .16s;
+}
+.beats > li.on { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .3s ease-out .12s, transform .5s var(--ease) .12s, visibility 0s; }
+.beats > li + li { width: min(24rem, 32vw); }
+.beats h1, .beats h2 { font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.beats h1 { font-size: clamp(34px, 3.9vw, 56px); line-height: 1.06; }
+.beats h2 { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.12; }
+.beats p { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.45; text-wrap: pretty; }
+.beats .btn { margin-top: 8px; min-height: 46px; padding-inline: 20px; font-size: 16px; }
+.beats > li.on .btn { pointer-events: auto; }
+html:not(.in-film) .beats { opacity: 0; }
+html:not(.in-film) .beats .btn { visibility: hidden; }
+
+/* ---------------------------------------------------------------- under it */
+#gallery, #glossary { padding-block: 72px 0; }
+.wrap > h2 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; }
+.lead { margin-top: 6px; color: var(--ink-2); font-size: 17px; }
+.gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; margin-top: 28px; }
+.gallery a { display: block; text-decoration: none; }
+.gallery img { display: block; width: 100%; height: auto; border-radius: var(--r); background: var(--fill); outline: 1px solid transparent; transition: outline-color .15s; }
+.gallery a:hover img { outline-color: var(--ink); }
+.gallery h3 { margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.gallery a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.gallery p { margin-top: 3px; color: var(--ink-2); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.glossary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; margin-top: 24px; }
+.glossary dt { font-size: 16px; font-weight: 600; }
+.glossary dd { margin-top: 2px; color: var(--ink-2); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 72px; padding-block: 24px calc(32px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--ink-2); font-size: 15px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.foot a:hover { color: var(--ink); }
+
+@media (max-width: 1000px) { .gallery, .glossary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* one column: the panel comes up over the picture, then the picture docks over it (stage.js: .docked) */
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  .top { padding: 0 4px 0 16px; gap: 0; }
+  .brand { margin-right: 16px; font-size: 17px; }
+  .top .wide { display: none; }
+  .reel { height: 560vh; height: 560svh; }
+  .still { width: auto; max-width: none; aspect-ratio: 16 / 9; object-fit: fill; left: clamp(calc(100vw - 100lvh * 16 / 9), calc(50vw - 100lvh * 16 / 9 * .63), 0px); }
+  .panel { width: 100%; border-left: 0; scroll-margin-top: calc(var(--dock-px, 44vh) - var(--head)); }
+  .docked .stage { z-index: 3; clip-path: inset(0 0 calc(100% - var(--dock-px)) 0); }
+  .docked .viewer { height: var(--dock-px); }
+  .view-full .stage { z-index: 60; clip-path: none; }
+  .beats::before { inset: auto 0 0; width: auto; height: 62%; background: linear-gradient(transparent, color-mix(in srgb, var(--wall) 86%, transparent) 45%, var(--wall) 72%); opacity: 1; }
+  .beats > li, .beats > li + li { left: 0; right: 0; width: auto; top: auto; bottom: calc(100lvh - 100svh + 36px); padding: 0 20px; gap: 8px; transform: translateY(14px); }
+  .beats > li.on { transform: none; }
+  .beats h1 { font-size: clamp(31px, 9vw, 40px); }
+  .beats p { font-size: 17px; }
+  #gallery, #glossary { padding-top: 56px; }
+  /* the builds in a row to swipe */
+  .gallery { display: flex; gap: 14px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery li { flex: none; width: 78vw; max-width: 340px; scroll-snap-align: start; }
+}
+@media (max-width: 560px) and (max-aspect-ratio: 1/1) { .glossary { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 359px) { .brand { margin-right: 10px; } .top #sound { display: none; } }
+.view-full .stage { z-index: 60; }
+
+/* no film: its first picture, and the editor under it */
+@media (prefers-reduced-motion: reduce) { .reel { display: none; } .beats > li + li { display: none; } }
+/* the theme and the language change with a crossfade (main.js) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }

@@ -246,7 +246,7 @@ numbers** with the `test_bay` piece. Use `bay_hole_offset` / `bay_hole_slot` to 
   [GitHub Pages](https://abarriuso.github.io/bay2rack/), built from the same `main`) runs OpenSCAD compiled to
   WebAssembly in the browser: a simple step-by-step mode with hover help, an "Every parameter" form for the rest,
   shareable links, the bill of materials, single-part STL / coloured 3MF downloads and a kit .zip with every STL.
-  The source is in `web/` (Vite + pnpm); `corepack pnpm --dir web dev` runs it locally, and `pnpm --dir web test:e2e`
+  The source is in [`web/`](web/README.md) (Vite + pnpm), its editor apart so that other models can use it; `corepack pnpm --dir web dev` runs it locally, and `pnpm --dir web test:e2e`
   tests the built site in a browser (Playwright). It installs as an app and works offline after the first visit.
 
 - **OpenSCAD Customizer:** open `src/bay2rack.scad` and use *Window → Customizer*. Every variant is a preset
@@ -266,8 +266,8 @@ match the model (`scripts/check_stl.py`). `main` only takes a pull request whose
 
 ### The film
 
-The site opens with a film you play with the scroll: the homelab, its rack coming apart screw by screw, the case
-opening, the kit on the table, and the PC built again, which then gives way to the configurator. Blender 5.2,
+The site opens with a film. The first scroll plays it, and after that you move through it yourself: the homelab, its rack coming apart screw by screw, the case
+opening, the kit on the table, and the PC built again, whose last picture turns into the 3D view of the editor. Blender 5.2,
 Cycles, 2560×1440, a dark and a light version. `scripts/blender/scroll.py` builds and renders it (the scene, the
 materials and the lights come from `hero.py`), `scripts/blender/scroll_encode.py` writes its frames for the page
 (`docs/scroll/`).
@@ -300,7 +300,8 @@ scripts/bambu_profiles.py  MakerWorld print profiles (Bambu Studio projects, eve
 scripts/blender/         the site's scroll film: scroll.py (the rack comes apart and goes back together, a dark
                          and a light version), scroll_encode.py (its frames for the page, docs/scroll/), hero.py
                          (scene, materials, lights); gallery.py (the builds); product.py (the adapter shots)
-web/                     browser viewer + generator (Cloudflare Pages, Vite + pnpm)
+web/                     the site: a film and the editor (Vite + pnpm, Cloudflare Pages). web/README.md: its parts,
+                         and how to use the editor for another OpenSCAD model
 stl/<family>/<variant>/  ready-to-print STLs, see stl/README.md
 docs/BUILD.md            build guide: what to buy, print order, inserts, assembly, cables and power
 docs/CASES.md            compatibility list and a case checklist

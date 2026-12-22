@@ -1,0 +1,34 @@
+<div class="panel-head">
+          <div id="panelTabs" class="panel-tabs" role="tablist" aria-label="Settings" data-i18n-aria="aria_tabs"></div>
+        </div>
+        <div id="panelBody" class="panel-body" role="tabpanel" tabindex="-1">
+          <div id="steps"></div>
+          <div class="out" data-tab="out" hidden>
+            <section>
+              <h3 data-i18n="kit_title"></h3>
+              <p class="hint" data-i18n="kit_text"></p>
+              <label class="toggle"><input type="checkbox" id="withTests" checked><span class="track"></span><span data-i18n="withTests"></span></label>
+            </section>
+            <section id="warningsCard" tabindex="-1"><h3 data-i18n="warnings"></h3><ul id="warnings" class="warnings"></ul></section>
+            <section id="needs" tabindex="-1"><h3 data-i18n="bom"></h3><ul id="bom" class="bom"></ul></section>
+            <section>
+              <h3 data-i18n="files_title"></h3>
+              <div class="stack">
+                <button id="kitTests" class="btn" type="button" data-i18n="downloadTests"></button>
+                <button id="download" class="btn" type="button" disabled></button>
+              </div>
+              <p id="prebuilt" class="prebuilt" hidden></p>
+            </section>
+            <section><h3 data-i18n="savedTitle"></h3><div id="saved"></div></section>
+            <details class="fold" id="advanced">
+              <summary><span data-i18n="advanced"></span></summary>
+              <p class="hint" data-i18n="advancedHint"></p>
+              <div id="form" class="form"></div>
+            </details>
+            <details class="fold"><summary><span data-i18n="log"></span></summary><pre id="log" class="log" lang="en"></pre></details>
+          </div>
+        </div>
+        <div class="panel-foot">
+          <p><strong id="pieceCount"></strong><button id="fits" class="fits" type="button"></button></p>
+          <button id="kit" class="btn primary" type="button"><span data-i18n="downloadKit"></span></button>
+        </div>

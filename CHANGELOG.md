@@ -5,6 +5,18 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- The site, made again (what the entries below say of its film, its configurator and their code is from before):
+  - The first scroll plays the film by itself, up to the editor. Another scroll, a touch or a key stops it, and the
+    page then moves as any other.
+  - The film's last picture turns into the 3D view with the same camera, in the same place, down and back up. If the
+    3D view is not ready, the picture waits for it.
+  - The editor is one panel with five tabs (case, contents, screws, view, kit) beside the 3D view, or under it on a
+    phone. New texts in both languages, plain styles, one typeface.
+  - The 3D view draws fewer pixels on a machine that cannot keep up, and no longer holds the page.
+  - The editor's code is apart from the product's: `web/src/core/` serves any OpenSCAD model, `web/src/bay2rack/`
+    is this one, `web/src/page/` the page. `web/README.md` says how to use it for another product.
+  - Nothing of the film, the 3D view or the engine is downloaded before it is needed.
+
 - The site's texts say what the project is: open-source printed parts that put the 5.25" bays of an old PC case to
   work with a modern PC inside (fans, buttons, disk trays, switches, ports, cable pass-throughs or a 6" rack), that
   fit almost any case (SFF-8551 holes) and that come with test pieces to check the fit first. No slogans. The film's

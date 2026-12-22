@@ -247,7 +247,7 @@ estas cotas** con la pieza `test_bay`. Puedes ajustarlas con `bay_hole_offset` /
   [GitHub Pages](https://abarriuso.github.io/bay2rack/), generada desde el mismo `main`) ejecuta OpenSCAD compilado a
   WebAssembly en el navegador: un modo sencillo paso a paso con ayuda al pasar el ratón, el formulario «Todos los
   parámetros» para el resto, enlaces para compartir, la lista de materiales, descarga de cada pieza en STL o 3MF con colores y un kit
-  .zip con todos los STL. El código está en `web/` (Vite + pnpm); `corepack pnpm --dir web dev` lo arranca en local y
+  .zip con todos los STL. El código está en [`web/`](web/README.md) (Vite + pnpm), con el editor aparte para usarlo con otros modelos; `corepack pnpm --dir web dev` lo arranca en local y
   `pnpm --dir web test:e2e` prueba la web compilada en un navegador (Playwright). Se instala como app y funciona sin conexión
   tras la primera visita.
 - **Customizer de OpenSCAD:** abre `src/bay2rack.scad` y ve a *Window → Customizer*. Cada variante es un preset del
@@ -268,8 +268,8 @@ la web.
 
 ### El vídeo
 
-La web empieza con un vídeo que avanza con el scroll: el homelab, su rack desmontándose tornillo a tornillo, la caja
-abriéndose, el kit sobre la mesa y el PC montado de nuevo, que da paso al configurador. Blender 5.2, Cycles,
+La web empieza con un vídeo. El primer scroll lo pone en marcha y después lo recorres tú: el homelab, su rack desmontándose tornillo a tornillo, la caja
+abriéndose, el kit sobre la mesa y el PC montado de nuevo, cuya última imagen se convierte en la vista 3D del editor. Blender 5.2, Cycles,
 2560×1440, en versión oscura y clara. `scripts/blender/scroll.py` lo monta y lo renderiza (escena, materiales y luces
 de `hero.py`), `scripts/blender/scroll_encode.py` prepara sus fotogramas para la web (`docs/scroll/`).
 
@@ -301,7 +301,8 @@ scripts/bambu_profiles.py  perfiles de impresión de MakerWorld (proyectos de Ba
 scripts/blender/         el vídeo de la web: scroll.py (el rack se desmonta y se vuelve a montar, versión oscura y
                          clara), scroll_encode.py (sus fotogramas para la web, docs/scroll/), hero.py (escena,
                          materiales, luces); gallery.py (los montajes); product.py (las fotos del adaptador)
-web/                     visor y generador web (Cloudflare Pages, Vite + pnpm)
+web/                     la web: un vídeo y el editor (Vite + pnpm, Cloudflare Pages). web/README.md: sus partes
+                         y cómo usar el editor con otro modelo de OpenSCAD
 stl/<familia>/<variante>/  STL listos para imprimir, ver stl/README.md
 docs/BUILD.es.md         guía de montaje: qué comprar, orden de impresión, insertos, montaje, cables y alimentación
 docs/CASES.es.md         lista de compatibilidad y comprobaciones de la caja

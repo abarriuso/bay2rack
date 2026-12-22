@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXE = next(e for e in (shutil.which("openscad"), r"C:\Program Files\OpenSCAD\openscad.com") if e and Path(e).exists())
 SCAD = ROOT / "src" / "bay2rack.scad"
 
-js = (ROOT / "web" / "src" / "examples.js").read_text(encoding="utf-8")
+js = (ROOT / "web" / "src" / "bay2rack" / "examples.js").read_text(encoding="utf-8")
 block = js[js.index("EXAMPLES = {"):]
 cases = []
 for m in re.finditer(r"(\w+): \{(.*?)\},\n", block, re.S):

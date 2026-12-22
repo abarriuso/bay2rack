@@ -1,5 +1,5 @@
 """The gallery pictures of the site: each ready-made build in its own case and its own setting (the case the
-example in web/src/examples.js names, so loading it shows the same PC).
+example in web/src/bay2rack/examples.js names, so loading it shows the same PC).
 
 One shared language (the same 4:3 frame, a 50-85 mm lens on the rack front, AgX, PLA with layer lines) and one
 look per build: a desk at night, a blue homelab shelf, a workbench, a macro, a warm living room, a backlit gaming

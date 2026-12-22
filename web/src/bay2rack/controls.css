@@ -1,0 +1,52 @@
+/* The controls only this product has: the rack's rows, the strip's zones, the ports, the sizes of the devices. */
+.rows { display: grid; gap: 6px; }
+.row { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 8px; border-radius: var(--r-s); }
+.row .u { color: var(--ink-2); font-size: 14px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.row .u small { display: block; font-size: 12.5px; }
+.tray { display: grid; gap: 6px; margin: 0 0 8px 50px; border-radius: var(--r-s); }
+.tray-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.tray-slots .select { padding: 0 24px 0 9px; background-position-x: right 8px; }
+.tray-slots .face { inset-inline: 10px 24px; }
+.tray .param { grid-template-columns: auto minmax(0, 1fr); }
+.tray-ports > summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
+.tray-ports > summary:hover { color: var(--ink); }
+.tray-ports[open] > summary { margin-bottom: 4px; }
+.tray-ports > * + * { margin-top: 8px; }
+.slot-titled { display: grid; gap: 3px; min-width: 0; }
+.slot-titled small { color: var(--ink-2); font-size: 13.5px; }
+
+.zone { display: grid; gap: 8px; border-radius: var(--r-s); }
+.zone-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; }
+.zone-head b { font-weight: 550; }
+.zone-size { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.split { display: flex; align-items: center; gap: 12px; }
+
+.ports { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.port { position: relative; display: grid; align-content: center; justify-items: center; min-height: 48px; padding: 4px 2px; border: 1px solid var(--line-2); border-radius: var(--r-s); font-size: 12.5px; line-height: 1.25; transition: border-color .15s; }
+.port span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.port:hover { border-color: var(--ink-2); }
+.port:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.port b { font-size: 14px; font-weight: 600; }
+.port-pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+:is(.port-cover, .port-pass, .port-none) { background: var(--fill); color: var(--ink-2); }
+.port-none { border-style: dashed; background: none; }
+.port-ctl { grid-column: 1 / -1; display: flex; gap: 6px; }
+.port-ctl .icon-btn { border: 1px solid var(--line-2); font-size: 18px; font-weight: 400; }
+.port-names { display: grid; gap: 6px; margin-top: 4px; }
+.port-name-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.port-name { padding: 0 4px; text-align: center; font-size: 13.5px; }
+
+.devs { display: grid; gap: 16px; }
+.dev-row { display: grid; gap: 6px; }
+.dev-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px; }
+.dev-title b { font-weight: 550; }
+.dim { display: grid; gap: 3px; min-width: 0; }
+.dim small { color: var(--ink-2); font-size: 13.5px; }
+.tol { display: grid; gap: 6px; }
+.tol .param { grid-template-columns: minmax(0, 1fr) auto; }
+.tol-test { display: block; color: var(--ink-2); font-size: 13.5px; }
+
+@media (max-width: 480px) {
+  .tray { margin-left: 0; }
+  .port-name-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -1,12 +1,16 @@
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
-import { dict } from './src/strings.js';
+import { texts as core } from './src/core/strings.js';
+import { texts as product } from './src/bay2rack/strings.js';
+import { EXAMPLES, GALLERY } from './src/bay2rack/examples.js';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dict = { en: { ...core.en, ...product.en }, es: { ...core.es, ...product.es } };
+
+const web = dirname(fileURLToPath(import.meta.url));
+const repo = join(web, '..');
 const TYPES = { '.scad': 'text/plain', '.json': 'application/json', '.stl': 'model/stl', '.md': 'text/markdown', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 
 // In dev, serve the model and the STLs straight from the repo so edits show up on reload
@@ -41,6 +45,7 @@ const liveRepoFiles = () => ({
 
 // The English texts written into index.html at build time (applyI18n puts them in at run time too): search engines
 // and the first paint get the words, and the page does not jump when the script fills them in.
+const attr = (x) => esc(x).replace(/"/g, '&quot;');
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // ...and the film's list of frames (docs/scroll/film.json): in the page, so the film asks for no file before its first
 // pictures, and its version on the first one (the still and the film's first frame: one address, one download). Read
@@ -56,13 +61,24 @@ const withFilm = (html) => {
     .replace('__STILL_SET__', JSON.stringify(stillSet(f)).replace(/</g, '\\u003c'))
     .replace('__FILM_JSON__', f ? JSON.stringify(f).replace(/</g, '\\u003c') : '');
 };
+// The editor's own markup (src/core/*.html) and the cards of the ready-made builds, put in their place
+const withParts = (html) => html
+  .replace(/<!--include ([\w/.]+)-->/g, (m, file) => readFileSync(join(web, 'src', file), 'utf8').trim())
+  .replace('<!--gallery-->', `<ul class="gallery">\n${GALLERY.map((k) => `        <li><a href="#${esc(new URLSearchParams(EXAMPLES[k]).toString())}" data-build="${k}">
+          <img src="img/gallery/${k}.webp" srcset="img/gallery/${k}-640.webp 640w, img/gallery/${k}.webp 1200w" sizes="(max-width: 700px) 78vw, 300px" width="1200" height="900" loading="lazy" decoding="async" alt="">
+          <h3 data-i18n="ex_${k}"></h3><p data-i18n="ex_${k}_tip"></p></a></li>`).join('\n')}\n      </ul>`);
+const withHead = (html, l) => html
+  .replace(/<title>[^<]*<\/title>/, `<title>${esc(dict[l].page_title)}</title>`)
+  .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, `$1${attr(dict[l].page_desc)}`)
+  .replace(/(<meta property="og:title" content=")[^"]*/, `$1${attr(dict[l].page_title)}`);
 const staticTexts = () => ({
   name: 'bay2rack-static-texts',
-  transformIndexHtml: (html) => withFilm(html).replace(/(<([a-z0-9]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)(<\/\2>)/g,
+  // (the dev server has one page for / and /es/: its pictures from the root)
+  transformIndexHtml: (html, { server }) => withHead(withFilm(withParts(html)), 'en').replaceAll('"img/gallery/', server ? '"/img/gallery/' : '"img/gallery/').replace(/(<([a-z0-9]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)(<\/\2>)/g,
     (m, open, tag, key, close) => (dict.en[key] != null ? open + esc(dict.en[key]).replace(/\{\w+\}/g, '') + close : m)),
 });
 
-// The display font of the film's first text (Archivo, Latin, with its width axis): asked for with the page, not once the
+// The display font of the film's first text (Archivo, Latin): asked for with the page, not once the
 // stylesheet has been read (the hashed name is only known in the build)
 const fontAhead = () => ({
   name: 'bay2rack-font-ahead',
@@ -70,7 +86,7 @@ const fontAhead = () => ({
   transformIndexHtml: {
     order: 'post',
     handler(html, ctx) {
-      const f = Object.keys(ctx.bundle ?? {}).find((k) => /archivo-latin-wdth-normal-[\w-]+\.woff2$/.test(k));
+      const f = Object.keys(ctx.bundle ?? {}).find((k) => /archivo-latin-wght-normal-[\w-]+\.woff2$/.test(k));
       return f ? html.replace('</head>', `  <link rel="preload" as="font" type="font/woff2" crossorigin href="./${f}">\n</head>`) : html;
     },
   },
@@ -105,17 +121,12 @@ function csp(pages) {
 // After the build: /es/ (the same page with the Spanish texts in it, for search engines and links) and /m/<build>/
 // for each ready-made build (its name, text and picture for link previews, then straight into the configurator).
 const SITE = 'https://bay2rack.pages.dev/';
-const attr = (x) => esc(x).replace(/"/g, '&quot;');
 function spanish(html) {
   const es = dict.es;
-  return html
+  return withHead(html, 'es')
     .replace('<html lang="en"', '<html lang="es"')
     .replace(/(<([a-z0-9]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([^<]*)(<\/\2>)/g,
       (m, open, tag, key, old, close) => (es[key] != null ? open + esc(es[key]).replace(/\{\w+\}/g, '') + close : m))
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(es.page_title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*/, `$1${attr(es.page_desc)}`)
-    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${attr(es.page_title)}`)
-    .replace(/(<meta property="og:description" content=")[^"]*/, `$1${attr(es.page_desc)}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${SITE}es/`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${SITE}es/`)
     // the attributes the script would translate: names for screen readers, picture texts, the guide's link
@@ -126,7 +137,8 @@ function spanish(html) {
     .replace(/(<a\b[^>]*?)\bhref="[^"]*"([^>]*\bdata-href-es="([^"]+)")/g, '$1href="$3"$2')
     .replace(/("description":\s*")[^"]*(")/, `$1${es.page_desc.replace(/"/g, '\\"')}$2`)
     // one folder down: the relative addresses go up one
-    .replace(/\b(src|href|poster)="(?!https?:|#|data:|mailto:|\/)([^"]*)"/g, '$1="../$2"');
+    .replace(/\b(src|href)="(?!https?:|#|data:|mailto:|\/)([^"]*)"/g, '$1="../$2"')
+    .replace(/\bsrcset="img[^"]*"/g, (m) => m.replaceAll('img/', '../img/'));
 }
 const extraPages = () => {
   let outDir = 'dist';
@@ -135,7 +147,7 @@ const extraPages = () => {
     apply: 'build',
     configResolved: (c) => { outDir = c.build.outDir; },
     closeBundle() {
-      const dir = join(dirname(fileURLToPath(import.meta.url)), outDir);
+      const dir = join(web, outDir);
       mkdirSync(join(dir, 'es'), { recursive: true });
       const en = readFileSync(join(dir, 'index.html'), 'utf8'), es = spanish(en);
       writeFileSync(join(dir, 'es', 'index.html'), es);
@@ -162,18 +174,17 @@ function notFound() {
   <meta name="robots" content="noindex">
   <title>404 · Bay2Rack</title>
   <style>
-    :root { color-scheme: light dark; --g: #fff; --i: #0a0a0a; --s: #d81f12; }
-    @media (prefers-color-scheme: dark) { :root { --g: #000; --i: #f5f5f5; --s: #ff4b3e; } }
-    body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 24px; padding: 24px; background: var(--g); color: var(--i);
-      font: 16px/1.5 system-ui, sans-serif; }
-    h1 { margin: 0; font-size: clamp(4rem, 18vw, 12rem); line-height: .85; letter-spacing: -.05em; font-weight: 900; }
-    h1 b { color: var(--s); }
-    p { margin: 0; max-width: 40ch; }
-    a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+    :root { color-scheme: light dark; --bg: #f4f4f3; --ink: #17191c; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0c0d0f; --ink: #eceded; } }
+    body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; background: var(--bg); color: var(--ink);
+      font: 17px/1.5 system-ui, sans-serif; }
+    h1 { margin: 0; font-size: 28px; font-weight: 650; }
+    p { margin: 0; }
+    a { color: inherit; text-underline-offset: 3px; }
   </style>
 </head>
 <body>
-  <h1>4<b>0</b>4</h1>
+  <h1>404</h1>
   <p>This page does not exist. <a href="${ROOT}">Bay2Rack</a></p>
   <p lang="es">Esta página no existe. <a href="${ROOT}es/">Bay2Rack en español</a></p>
 </body>
