@@ -1,13 +1,13 @@
-# Bay2Rack — caja de PC antigua → rack de 6" para tu homelab
+# Bay2Rack: un rack de 6" en una caja de PC antigua
 
 *[Read in English](README.md)* · [![Model tests](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml/badge.svg)](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml)
 
 **[→ Abrir el generador web](https://bay2rack.pages.dev/)** · [STL listos](stl/README.md) · [Guía de montaje](docs/BUILD.es.md) · [Cajas compatibles](docs/CASES.es.md) · [Descargas](https://github.com/abarriuso/bay2rack/releases/latest) · [Cambios](CHANGELOG.md)
 
-Las torres traían bahías de 5,25" para los lectores de CD. Las cajas nuevas ya no, pero el ATX no ha cambiado: esa caja
-antigua sigue admitiendo una placa base moderna. **Bay2Rack** es un adaptador paramétrico en OpenSCAD que se atornilla
-a esas bahías y las convierte en un **mini rack de 6"**, para que una torre antigua sea el corazón de un homelab barato:
-un router con VLANs, switches, KVM por IP, blades de Raspberry Pi y un patch panel, en el frontal de la caja.
+Las torres de antes traían bahías de 5,25" para los lectores de CD. Las cajas nuevas ya no las traen, pero en una torre
+ATX antigua sigue cabiendo una placa base moderna. **Bay2Rack** es un adaptador paramétrico en OpenSCAD que se atornilla
+a esas bahías y las convierte en un **mini rack de 6"** en el frontal de la caja, con sitio para switches, KVM por IP,
+blades de Raspberry Pi y un patch panel. El PC de dentro puede hacer de router con VLANs, de NAS o de lo que quieras.
 
 ![Una torre beige de los 90 con un rack de 6" en sus bahías de 5,25": el rack se desmonta, la caja se abre y todo vuelve a montarse](docs/video/bay2rack.webp)
 
@@ -17,16 +17,16 @@ un router con VLANs, switches, KVM por IP, blades de Raspberry Pi y un patch pan
 > los 90) y descarga un **kit (.zip)** con todos los STL, la lista de materiales y los ajustes de impresión. Todo se
 > ejecuta en tu navegador.
 >
-> **¿Solo quieres imprimir?** Las variantes ya generadas están en [`stl/`](stl/README.md), con los tornillos e insertos
-> que necesita cada una. Imprime primero las [piezas de prueba](stl/README.md#tests) y [ajusta las holguras](#impresión).
+> **STL ya hechos:** las variantes generadas están en [`stl/`](stl/README.md), con los tornillos e insertos que
+> necesita cada una. Imprime primero las [piezas de prueba](stl/README.md#tests) y [ajusta las holguras](#impresión).
 >
-> **¿Vas a montarlo?** La [guía de montaje](docs/BUILD.es.md) explica qué comprar, el orden de impresión, los
-> insertos, el montaje y los cables y la alimentación.
+> **Montaje:** la [guía de montaje](docs/BUILD.es.md) explica qué comprar, el orden de impresión, los insertos, los
+> cables y la alimentación.
 
 [![El generador web: las preguntas a la izquierda y, a la derecha, el rack montado en una torre beige con los cables de cada VLAN](docs/img/configurator.jpg)](https://bay2rack.pages.dev/)
 
-> **En desarrollo.** ¿Has encontrado un defecto, una pieza que no encaja en tu caja o un problema al imprimir?
-> [Abre un issue](https://github.com/abarriuso/bay2rack/issues) con fotos y el modelo de tu caja. Se agradecen pull requests con medidas de otras cajas
+> **En desarrollo.** Si encuentras un defecto, una pieza que no encaja en tu caja o un problema al imprimir,
+> [abre un issue](https://github.com/abarriuso/bay2rack/issues) con fotos y el modelo de tu caja. Se agradecen pull requests con medidas de otras cajas
 > y accesorios de rack, módulos nuevos y correcciones. Cajas reportadas: [lista de compatibilidad](docs/CASES.es.md) · cambios: [CHANGELOG](CHANGELOG.md).
 
 Evolución del post original
@@ -67,7 +67,7 @@ Por eso **N bahías nunca alojan N U dentro del hueco**, y el déficit crece 1,2
 | 5 | 213,9 mm | 4U | 36,1 mm | 5U | +8,4 mm |
 | 6 | 257,0 mm | 5U | 34,8 mm | 6U | +9,7 mm |
 
-El diseño lo resuelve con **un único modelo paramétrico** en vez de un modelo distinto para cada número de bahías.
+El mismo modelo paramétrico vale para cualquier número de bahías.
 
 ## Variantes
 
