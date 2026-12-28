@@ -235,7 +235,11 @@ async function drawCard(shot, facts) {
     font('500 11.5px "Martian Mono Variable", ui-monospace, monospace', false, '1px');
     g.fillText(t('card_case').toUpperCase(), X, caseY + 34);
     g.fillStyle = ink;
-    font('650 28px "Archivo Variable", sans-serif', true, '0px');
+    // (a long name smaller before it is cut)
+    let px = 28;
+    font(`650 ${px}px "Archivo Variable", sans-serif`, true, '0px');
+    const nw = g.measureText(facts.caseName).width;
+    if (nw > CW) { px = Math.max(20, Math.floor(px * CW / nw)); font(`650 ${px}px "Archivo Variable", sans-serif`, true, '0px'); }
     g.fillText(fit(facts.caseName, CW), X, caseY + 72);
   }
   // the address, at the foot

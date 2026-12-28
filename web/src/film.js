@@ -1425,6 +1425,8 @@ export async function startFilm(pageReady = Promise.resolve()) {
   }
   // a phone's configurator holds the screen: its key takes the page back up into the film (main.js) - the PC comes
   // apart on the way, as it does for a scroll up - to where the film's last frames are
+  // (a build picked under it, or its list: straight to the configurator, where the film has given way - steps.js)
+  addEventListener('b2r:build', (e) => { e.preventDefault(); toConfigurator(); });
   addEventListener('b2r:up', (e) => {
     e.preventDefault();
     glide(filmTop - stick + span, built && !root.classList.contains('bare') ? 2600 : 1600);

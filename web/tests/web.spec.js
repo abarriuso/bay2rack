@@ -133,6 +133,40 @@ test.describe('on a phone', () => {
     expect(errors).toEqual([]);
   });
 
+  // A build picked under the configurator once left the page a few px short of it, the film's last text still on top.
+  test('a build of the gallery opens in the configurator, and nothing takes the page off it', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/');
+    await expect(page.locator('#film')).toHaveClass(/live/);
+    await page.locator('.beat.on .cta .btn.ghost').click();
+    await page.locator('.gallery .load').first().click();
+    const there = async () => {
+      await expect(page.locator('#film')).toHaveClass(/merged/);
+      await expect(page.locator('html')).toHaveClass(/\blocked\b/);
+      expect(Math.abs(await page.evaluate(() => document.querySelector('.workbench').getBoundingClientRect().top))).toBeLessThanOrEqual(8);
+    };
+    await there();
+    // the keyboard or a screen reader on the keys at the top of the view: the page stays on the configurator
+    for (const key of ['#tabs .tab', '#viewUp', '#viewFull']) {
+      await page.locator(key).first().evaluate((el) => el.focus());
+      await page.waitForTimeout(400);
+      await there();
+    }
+    // one key for the kit, on the screen all the way down the steps
+    await page.locator('.panel').evaluate((el) => { el.scrollTop = 1e6; });
+    await expect(page.locator('#kitBar')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#kit')).toBeHidden();
+    // the 3D view gives the steps some of its height at rest, and what is read does not move
+    await page.locator('.panel').evaluate((el) => { el.scrollTop = 0; });
+    await expect(page.locator('html')).not.toHaveClass(/view-low/);
+    const y = () => page.locator('.step').nth(3).evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await page.locator('.panel').evaluate((el) => { el.scrollTop = 260; });
+    const before = await y();
+    await expect(page.locator('html')).toHaveClass(/view-low/);
+    expect(Math.abs(await y() - before)).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  });
+
   // In the configurator, the phone turned on its side and back: the page above it is laid out anew, and the page once
   // came back under it, among the builds, no longer held.
   test('turned on its side and back, the configurator is where it was', async ({ page }) => {

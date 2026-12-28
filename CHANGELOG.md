@@ -5,6 +5,14 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- The web on a phone: a build of the gallery opens in the configurator (it stopped on the film's last text, still
+  over it); the keyboard or a screen reader on the keys at the top of the 3D view no longer takes the page off it;
+  the 3D view gives the steps its height once the scroll is at rest, and the text being read stays where it is (it
+  jumped); one download button, on screen all the way down, and a real button to the builds. The first text reads on
+  the smallest phones in the dark, the list of pieces is no longer cut, the blueprint's title is off its sizes, and
+  the downloads fit 320 px.
+- The web everywhere: the pictograms of the steps have their colours back (black on black in the dark), the bar of the
+  3D view stays in one row, and headings of two lines have air between them.
 - The site's texts say what the project is: open-source printed parts that put the 5.25" bays of an old PC case to
   work with a modern PC inside (fans, buttons, disk trays, switches, ports, cable pass-throughs or a 6" rack), that
   fit almost any case (SFF-8551 holes) and that come with test pieces to check the fit first. No slogans. The film's

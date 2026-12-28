@@ -70,7 +70,7 @@ html.sf-lock { overflow: hidden; }
 .sf-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sf-pieces li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; line-height: 1.3; }
 .sf-num {
-  min-width: 22px; height: 20px; padding: 0 4px; display: inline-grid; place-items: center; background: var(--signal); color: #fff;
+  min-width: 22px; height: 20px; padding: 0 4px; display: inline-grid; place-items: center; background: var(--signal); color: var(--signal-ink);
   font: 600 11px/1 var(--f-mono);
 }
 .sf-piece { display: grid; gap: 2px; min-width: 0; }

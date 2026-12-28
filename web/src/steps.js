@@ -215,7 +215,13 @@ export function applyExample(k) {
   const reset = Object.fromEntries(EXAMPLE_KEYS.filter((x) => x in S.defaults).map((x) => [x, S.defaults[x]]));
   update({ ...reset, ...EXAMPLES[k], part: 'assembly' });
   // on a phone the examples sit above the configurator: bring it into view
-  if (matchMedia(NARROW).matches) { $('#examples').open = false; $('.workbench').scrollIntoView({ behavior: CALM.matches ? 'auto' : 'smooth' }); }
+  if (matchMedia(NARROW).matches) { $('#examples').open = false; toBuild(); }
+}
+// the page at the configurator. Under a film its place is the film's to say, a px past where its stage lets go: short
+// of it the film's last text was still over the configurator, and the build picked was not to be seen
+export function toBuild() {
+  $('.panel').scrollTop = 0;
+  if (dispatchEvent(new CustomEvent('b2r:build', { cancelable: true }))) $('.workbench').scrollIntoView({ behavior: CALM.matches ? 'auto' : 'smooth' });
 }
 
 // the first question: a front with a fan or buttons (no rack), sockets on the front, or a rack for devices. It keeps
