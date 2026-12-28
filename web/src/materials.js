@@ -112,9 +112,9 @@ export const MAT = {
   plastic: (color, roughness = 0.5) => named('plastic', std({ color, roughness, metalness: 0, bumpMap: TEX.grain, bumpScale: 0.12 })),
   gloss: (color) => named('gloss', std({ color, roughness: 0.22, metalness: 0 })),
   mesh: (color) => named('mesh', std({ color, roughness: 0.45, metalness: 0.7, alphaMap: TEX.perforated, alphaTest: 0.5, side: THREE.DoubleSide })),
-  glass: () => named('glass', new THREE.MeshPhysicalMaterial({
-    color: 0x9aa6b4, metalness: 0, roughness: 0.04, transmission: 0.92, thickness: 4, ior: 1.5,
-    transparent: true, opacity: 0.35, side: THREE.DoubleSide, envMapIntensity: 1.2 })),
+  // (see-through by its opacity: `transmission` draws the whole scene again, twice for a pane with two sides, each frame)
+  glass: () => named('glass', std({
+    color: 0x9aa6b4, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, side: THREE.DoubleSide, envMapIntensity: 1.2 })),
   steel: () => named('steel', std({ color: 0xb9bec5, roughness: 0.38, metalness: 1, envMapIntensity: 0.7 })),
   zinc: () => named('zinc', std({ color: 0xa9adb3, roughness: 0.42, metalness: 1, envMapIntensity: 0.7 })),
   brass: () => named('brass', std({ color: 0xd9b25a, roughness: 0.3, metalness: 1 })),

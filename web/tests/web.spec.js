@@ -167,6 +167,32 @@ test.describe('on a phone', () => {
     expect(errors).toEqual([]);
   });
 
+  // A thumb's flings, with their glide: a phone busy with the 3D view had it a screen past the configurator, in the builds.
+  test('flung down the film, the page ends at the configurator', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#film')).toHaveClass(/live/);
+    await page.waitForTimeout(1500);
+    const cdp = await page.context().newCDPSession(page);
+    const fling = async (from, by) => {
+      let t = Date.now() / 1000;
+      const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: t, touchPoints: y == null ? [] : [{ x: 195, y }] });
+      await touch('touchStart', from);
+      for (let i = 1; i <= 9; i++) { t += 0.012; await touch('touchMove', from + by * (i / 9) ** 1.6); await page.waitForTimeout(8); }
+      t += 0.004;
+      await touch('touchEnd');
+    };
+    const top = () => page.evaluate(() => Math.round(document.querySelector('.workbench').getBoundingClientRect().top));
+    let past = 0;
+    for (let i = 0; i < 6 && !(await page.locator('html.locked').count()); i++) {
+      await fling(560, -400);
+      await page.waitForTimeout(1500);
+      past = Math.min(past, await top());
+    }
+    await expect(page.locator('html')).toHaveClass(/\blocked\b/);
+    expect(past).toBeGreaterThanOrEqual(-8);
+    expect(Math.abs(await top())).toBeLessThanOrEqual(8);
+  });
+
   // In the configurator, the phone turned on its side and back: the page above it is laid out anew, and the page once
   // came back under it, among the builds, no longer held.
   test('turned on its side and back, the configurator is where it was', async ({ page }) => {

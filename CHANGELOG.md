@@ -11,6 +11,10 @@ on the photos and in the MakerWorld notes.
   jumped); one download button, on screen all the way down, and a real button to the builds. The first text reads on
   the smallest phones in the dark, the list of pieces is no longer cut, the blueprint's title is off its sizes, and
   the downloads fit 320 px.
+- The web's 3D view on a phone: as sharp as the screen and with smooth edges (it was drawn at half its pixels, jagged),
+  with half the work per frame - straight to the screen, and no `transmission` materials (on any device: they had the
+  whole scene drawn twice). It draws fewer pixels by itself on a phone that cannot keep up. A fling down the film ends
+  at the configurator, by the browser itself (`scroll-snap-stop`): it went past it, down into the builds.
 - The web everywhere: the pictograms of the steps have their colours back (black on black in the dark), the bar of the
   3D view stays in one row, and headings of two lines have air between them.
 - The site's texts say what the project is: open-source printed parts that put the 5.25" bays of an old PC case to

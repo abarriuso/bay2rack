@@ -31,6 +31,9 @@ const easeBack = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;      // pas
 const MARK_PAD = 1.2, MARK_FILL = 0.05, MARK_LINE = 1.6;
 const signal = () => getComputedStyle(document.documentElement).getPropertyValue('--signal').trim() || '#d81f12';
 
+// (a phone's 3D view: the pixels it draws at most)
+const PHONE_PIXELS = 1.3e6;
+
 export class Viewer {
   constructor(el) {
     this.el = el;
@@ -41,7 +44,12 @@ export class Viewer {
     const made = takeGL();
     this.renderer = new THREE.WebGLRenderer(made ? { canvas: made.canvas, context: made.gl, antialias: true, alpha: true } : { antialias: true, alpha: true });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+    // A phone draws straight to the screen, with the context's own smoothed edges (nearly free on its GPU), as sharp as
+    // the screen within PHONE_PIXELS: through the composer it took one more pass and a 16-bit picture, with neither. If
+    // it cannot keep up, it draws fewer pixels (pace).
+    this.direct = mobile;
+    this.ease = 1;                                        // (how much of its sharpness it keeps: pace)
+    this.renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
@@ -109,7 +117,7 @@ export class Viewer {
     this.scene.add(this.floor);
 
     this.composer = new EffectComposer(this.renderer,
-      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: mobile ? 0 : 4 }));
+      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(new OutputPass());
 
@@ -161,7 +169,8 @@ export class Viewer {
         }
         this._dirty = false;
         this.depthRange();
-        this.composer.render();
+        this.draw();
+        this.pace(dt);
         this.tools?.place();                              // the blueprint's labels follow (only when it drew)
       }
       if (moved || this._dirty || this.hooks.length || this.dragging || this.shadowsDue) this.kick();
@@ -172,7 +181,7 @@ export class Viewer {
       frame = requestAnimationFrame(loop);
     };
     // (its first frame's shaders - the floor, the composer's passes - compiled alongside the page before it is drawn)
-    const base = this.compiling = this.prime(() => this.composer.render()).then(() => {
+    const base = this.compiling = this.prime(() => this.draw()).then(() => {
       if (this.compiling === base) this.compiling = null;
       this.dirty = true;
     });
@@ -238,7 +247,7 @@ export class Viewer {
         }
         for (const m of batch) m.visible = true;
         this.renderer.shadowMap.needsUpdate = true;
-        this.composer.render();
+        this.draw();
         for (const m of batch) m.visible = false;
         if (i < meshes.length) await afterFrame();          // (a frame between)
       }
@@ -265,8 +274,8 @@ export class Viewer {
     this.prepared = { key, group };
   }
 
-  // the scene's shaders, compiled alongside the page - as the composer draws them: into its target (no tone mapping
-  // there, the output pass does it), not the screen, or they would be other shaders. A few at a time, after each frame: a shader's source built
+  // the scene's shaders, compiled alongside the page - as they are drawn (draw): into the composer's target (no tone
+  // mapping there, the output pass does it) or, on a phone, to the screen - in the other they would be other shaders. A few at a time, after each frame: a shader's source built
   // and handed over is a few ms, a whole build's at once was a long task. (One of each kind: the same materials on the
   // same kind of thing make the same shader.)
   async compile() {
@@ -280,7 +289,7 @@ export class Viewer {
     const jobs = [];
     await sliced(objs.map((o) => () => {
       const was = r.getRenderTarget();
-      r.setRenderTarget(this.composer.readBuffer);
+      r.setRenderTarget(this.direct ? null : this.composer.readBuffer);
       try { jobs.push(r.compileAsync(o, this.camera, this.scene).catch(() => {})); } catch (e) { /* drawn as it comes */ }
       r.setRenderTarget(was);
     }), 5);
@@ -295,6 +304,33 @@ export class Viewer {
     r.render = (scene, camera) => { jobs.push(r.compileAsync(scene, camera).catch(() => {})); };
     try { draw(); } catch (e) { /* drawn as it comes */ } finally { r.render = render; }
     await Promise.all(jobs);
+  }
+
+  // one frame, as this screen gets it
+  draw() {
+    if (this.direct) this.renderer.render(this.scene, this.camera);
+    else this.composer.render();
+  }
+
+  // how sharp a phone draws: its screen's own pixels, as many as PHONE_PIXELS allow, less what pace() took
+  sharpness(w, h) {
+    return Math.max(1, Math.min(window.devicePixelRatio, Math.sqrt(PHONE_PIXELS / (w * h))) * this.ease);
+  }
+
+  // A phone that draws one frame after another too slowly (a glide, a finger turning the build) draws fewer pixels from
+  // there on: smooth comes before sharp. (Frames in a row only: the first after a rest says nothing.)
+  pace(dt) {
+    if (!this.direct || this.ease <= 0.5) return;
+    const now = performance.now();
+    if (now - (this.pacedAt ?? 0) > 150) this.slow = this.paced = 0;
+    this.pacedAt = now;
+    if (++this.paced < 3) return;
+    this.slow = dt > 0.04 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
+    if (this.slow < 6) return;
+    this.slow = this.paced = 0;
+    this.ease *= 0.75;
+    this.size = null;
+    this.resize();
   }
 
   // something changed on screen: a frame is asked for
@@ -343,8 +379,9 @@ export class Viewer {
     // (the same size: its buffers stay - made anew, they were a long frame where the film hands over, assemble.js)
     if (w !== this.size?.[0] || h !== this.size?.[1]) {
       this.size = [w, h];
+      if (this.direct) this.renderer.setPixelRatio(this.sharpness(w, h));
       this.renderer.setSize(w, h, false);
-      this.composer.setSize(w, h);
+      if (!this.direct) this.composer.setSize(w, h);
     }
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
