@@ -66,7 +66,8 @@ const themeNow = () => (document.documentElement.dataset.theme === 'light' ? 'li
 const TOUCH = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && !matchMedia('(pointer: fine)').matches);
 const PIXELS = 64e6, FEW = 100;
 const REEL_PIXELS = 26e6;       // the reel of a touch screen: decoded pictures at a time (about 100 MB)
-const DECODES = 3;              // ...and pictures being decoded at a time
+const DECODES = 4;              // ...and pictures being decoded at a time
+const REEL_FETCHES = 10;        // ...and files on their way
 const area = (sz) => (sz.w || 1600) * (sz.h || 900);
 // the canvas never holds more than this: a 4K screen's worth (at 2x it would be 33 Mpx to fill per frame); a touch
 // screen half of it (its memory is the reel's)
@@ -246,14 +247,41 @@ export async function startFilm(pageReady = Promise.resolve()) {
     const asked = new Set();
     let got = blobs.filter(Boolean).length;
     let still = null, stillAsk = 0;                       // the fine picture of the frame the scroll rests on
-    const near = (i, k) => i >= at - half * k && i <= at + half * k;
-    const ahead = (i) => i >= at - half * (dir > 0 ? 1 : 2) && i <= at + half * (dir > 0 ? 2 : 1);
+    // The scroll's own speed in pictures: faster than they can be decoded (or than a screen shows them), one in `stride`
+    // is taken, as many of them as before and so that much further ahead - every one in turn came late, and the film
+    // stood still under the finger
+    let stride = 1, rate = 0, atT = 0, took = 25;            // (took: ms a picture takes to decode)
+    const reach = (i, back, fwd) => i % stride === 0 && (i - at) * dir >= -back * stride && (i - at) * dir <= fwd * stride;
+    const near = (i, k) => reach(i, half * k, half * k);
+    const ahead = (i) => reach(i, half, half * 2);
+    const speed = (moved) => {
+      const now = performance.now(), dt = now - atT;
+      atT = now;
+      rate = dt > 250 ? 0 : rate * 0.7 + 0.3 * moved / Math.max(4, dt) * 1000;
+      const can = Math.min(60, (DECODES * 1000) / took);
+      let s = 1;
+      while (s < 16 && rate > can * s * 1.2) s *= 2;
+      const was = stride;
+      stride = s;
+      return s !== was;
+    };
+    // the next file to ask for: along the way of the scroll first - one in 4 a good way ahead, then one in 2, then each
+    // one close by - so what is about to be seen comes first however slow the network; then a little behind
+    const want = (i) => i >= 0 && i < n && !blobs[i] && !asked.has(i);
+    const nextFile = () => {
+      for (const [s, far] of engaged ? [[4, 160], [2, 90], [1, 36]] : [[4, 64], [2, 40]])
+        for (let k = 0; k <= far; k++) { const i = at + k * dir; if (i % s === 0 && want(i)) return i; }
+      for (let k = 1; k <= 24; k++) { const i = at - k * dir; if (i % 4 === 0 && want(i)) return i; }
+      return -1;
+    };
     const cut = (blob, c) => (c && cropOk ? createImageBitmap(blob, c[0], 0, c[1], sz.h) : createImageBitmap(blob));
     function decode(i) {
       decoding.add(i);
+      const t0 = performance.now();
       const cropped = !!cropOf && cropOk;
       cut(blobs[i], cropOf?.(i * step)).then((bmp) => {
         decoding.delete(i);
+        took = took * 0.8 + 0.2 * (performance.now() - t0);
         if (dead || !(i % every === 0 || near(i, 2))) bmp.close?.();
         else {
           maps.set(i, bmp);
@@ -273,12 +301,12 @@ export async function startFilm(pageReady = Promise.resolve()) {
     function feed() {
       if (dead) return;
       // the files where the film is first (a reel made anew - the other theme - starts there), then the whole film
-      const around = [at, at + dir, at - dir, at + 2 * dir].filter((i) => i >= 0 && i < n && !blobs[i] && !asked.has(i));
       const upTo = engaged ? files.length : Math.min(files.length, sample);
-      if (!engaged && next >= upTo && !around.length && !fetching) filmIn();   // (the sample in: as far as it goes now)
-      while (fetching < IN_FLIGHT && (around.length || next < upTo)) {
-        const near = around.length > 0;
-        const i = near ? around.shift() : files[next++];
+      if (!engaged && next >= upTo && !fetching && nextFile() < 0) filmIn();   // (the sample in: as far as it goes now)
+      while (fetching < REEL_FETCHES) {
+        const way = nextFile(), near = way >= 0;
+        if (!near && next >= upTo) break;
+        const i = near ? way : files[next++];
         if (blobs[i] || asked.has(i)) continue;
         asked.add(i);
         fetching++;
@@ -294,7 +322,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
       }
       const ready = (i) => i >= 0 && i < n && blobs[i] && !maps.has(i) && !decoding.has(i);
       // nearest the scroll position first, the way it goes before the way it came; then the ones along the film
-      for (let d = 0; d <= half * 2 && decoding.size < DECODES; d++)
+      for (let d = 0; d <= half * 2 * stride && decoding.size < DECODES; d++)
         for (const i of d ? [at + d * dir, at - d * dir] : [at]) if (decoding.size < DECODES && ahead(i) && ready(i)) decode(i);
       for (let i = 0; i < n && decoding.size < DECODES; i += every) if (ready(i)) decode(i);
     }
@@ -304,7 +332,8 @@ export async function startFilm(pageReady = Promise.resolve()) {
       aim(f, to) {
         const c = Math.min(n - 1, Math.max(0, Math.round(f / step)));
         const d = to > f ? 1 : to < f ? -1 : dir;
-        if (c === at && d === dir) { if (engaged && next < files.length && fetching < IN_FLIGHT) feed(); return; }
+        const paced = speed(Math.abs(c - at));
+        if (c === at && d === dir && !paced) { if (engaged && next < files.length && fetching < REEL_FETCHES) feed(); return; }
         at = c; dir = d;
         for (const [i, bmp] of maps) if (i % every && !near(i, 2)) { bmp.close?.(); maps.delete(i); }
         feed();

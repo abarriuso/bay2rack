@@ -114,7 +114,7 @@ export const MAT = {
   mesh: (color) => named('mesh', std({ color, roughness: 0.45, metalness: 0.7, alphaMap: TEX.perforated, alphaTest: 0.5, side: THREE.DoubleSide })),
   // (see-through by its opacity: `transmission` draws the whole scene again, twice for a pane with two sides, each frame)
   glass: () => named('glass', std({
-    color: 0x9aa6b4, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, side: THREE.DoubleSide, envMapIntensity: 1.2 })),
+    color: 0x20262d, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.18, side: THREE.DoubleSide, envMapIntensity: 1.2 })),
   steel: () => named('steel', std({ color: 0xb9bec5, roughness: 0.38, metalness: 1, envMapIntensity: 0.7 })),
   zinc: () => named('zinc', std({ color: 0xa9adb3, roughness: 0.42, metalness: 1, envMapIntensity: 0.7 })),
   brass: () => named('brass', std({ color: 0xd9b25a, roughness: 0.3, metalness: 1 })),
