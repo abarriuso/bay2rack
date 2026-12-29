@@ -66,7 +66,8 @@ const themeNow = () => (document.documentElement.dataset.theme === 'light' ? 'li
 const TOUCH = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && !matchMedia('(pointer: fine)').matches);
 const PIXELS = 64e6, FEW = 100;
 const REEL_PIXELS = 26e6;       // the reel of a touch screen: decoded pictures at a time (about 100 MB)
-const DECODES = 3;              // ...and pictures being decoded at a time
+const DECODES = 4;              // ...and pictures being decoded at a time
+const REEL_FETCHES = 10;        // ...and files on their way
 const area = (sz) => (sz.w || 1600) * (sz.h || 900);
 // the canvas never holds more than this: a 4K screen's worth (at 2x it would be 33 Mpx to fill per frame); a touch
 // screen half of it (its memory is the reel's)
@@ -246,14 +247,41 @@ export async function startFilm(pageReady = Promise.resolve()) {
     const asked = new Set();
     let got = blobs.filter(Boolean).length;
     let still = null, stillAsk = 0;                       // the fine picture of the frame the scroll rests on
-    const near = (i, k) => i >= at - half * k && i <= at + half * k;
-    const ahead = (i) => i >= at - half * (dir > 0 ? 1 : 2) && i <= at + half * (dir > 0 ? 2 : 1);
+    // The scroll's own speed in pictures: faster than they can be decoded (or than a screen shows them), one in `stride`
+    // is taken, as many of them as before and so that much further ahead - every one in turn came late, and the film
+    // stood still under the finger
+    let stride = 1, rate = 0, atT = 0, took = 25;            // (took: ms a picture takes to decode)
+    const reach = (i, back, fwd) => i % stride === 0 && (i - at) * dir >= -back * stride && (i - at) * dir <= fwd * stride;
+    const near = (i, k) => reach(i, half * k, half * k);
+    const ahead = (i) => reach(i, half, half * 2);
+    const speed = (moved) => {
+      const now = performance.now(), dt = now - atT;
+      atT = now;
+      rate = dt > 250 ? 0 : rate * 0.7 + 0.3 * moved / Math.max(4, dt) * 1000;
+      const can = Math.min(60, (DECODES * 1000) / took);
+      let s = 1;
+      while (s < 16 && rate > can * s * 1.2) s *= 2;
+      const was = stride;
+      stride = s;
+      return s !== was;
+    };
+    // the next file to ask for: along the way of the scroll first - one in 4 a good way ahead, then one in 2, then each
+    // one close by - so what is about to be seen comes first however slow the network; then a little behind
+    const want = (i) => i >= 0 && i < n && !blobs[i] && !asked.has(i);
+    const nextFile = () => {
+      for (const [s, far] of engaged ? [[4, 160], [2, 90], [1, 36]] : [[4, 64], [2, 40]])
+        for (let k = 0; k <= far; k++) { const i = at + k * dir; if (i % s === 0 && want(i)) return i; }
+      for (let k = 1; k <= 24; k++) { const i = at - k * dir; if (i % 4 === 0 && want(i)) return i; }
+      return -1;
+    };
     const cut = (blob, c) => (c && cropOk ? createImageBitmap(blob, c[0], 0, c[1], sz.h) : createImageBitmap(blob));
     function decode(i) {
       decoding.add(i);
+      const t0 = performance.now();
       const cropped = !!cropOf && cropOk;
       cut(blobs[i], cropOf?.(i * step)).then((bmp) => {
         decoding.delete(i);
+        took = took * 0.8 + 0.2 * (performance.now() - t0);
         if (dead || !(i % every === 0 || near(i, 2))) bmp.close?.();
         else {
           maps.set(i, bmp);
@@ -273,12 +301,12 @@ export async function startFilm(pageReady = Promise.resolve()) {
     function feed() {
       if (dead) return;
       // the files where the film is first (a reel made anew - the other theme - starts there), then the whole film
-      const around = [at, at + dir, at - dir, at + 2 * dir].filter((i) => i >= 0 && i < n && !blobs[i] && !asked.has(i));
       const upTo = engaged ? files.length : Math.min(files.length, sample);
-      if (!engaged && next >= upTo && !around.length && !fetching) filmIn();   // (the sample in: as far as it goes now)
-      while (fetching < IN_FLIGHT && (around.length || next < upTo)) {
-        const near = around.length > 0;
-        const i = near ? around.shift() : files[next++];
+      if (!engaged && next >= upTo && !fetching && nextFile() < 0) filmIn();   // (the sample in: as far as it goes now)
+      while (fetching < REEL_FETCHES) {
+        const way = nextFile(), near = way >= 0;
+        if (!near && next >= upTo) break;
+        const i = near ? way : files[next++];
         if (blobs[i] || asked.has(i)) continue;
         asked.add(i);
         fetching++;
@@ -294,7 +322,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
       }
       const ready = (i) => i >= 0 && i < n && blobs[i] && !maps.has(i) && !decoding.has(i);
       // nearest the scroll position first, the way it goes before the way it came; then the ones along the film
-      for (let d = 0; d <= half * 2 && decoding.size < DECODES; d++)
+      for (let d = 0; d <= half * 2 * stride && decoding.size < DECODES; d++)
         for (const i of d ? [at + d * dir, at - d * dir] : [at]) if (decoding.size < DECODES && ahead(i) && ready(i)) decode(i);
       for (let i = 0; i < n && decoding.size < DECODES; i += every) if (ready(i)) decode(i);
     }
@@ -304,7 +332,8 @@ export async function startFilm(pageReady = Promise.resolve()) {
       aim(f, to) {
         const c = Math.min(n - 1, Math.max(0, Math.round(f / step)));
         const d = to > f ? 1 : to < f ? -1 : dir;
-        if (c === at && d === dir) { if (engaged && next < files.length && fetching < IN_FLIGHT) feed(); return; }
+        const paced = speed(Math.abs(c - at));
+        if (c === at && d === dir && !paced) { if (engaged && next < files.length && fetching < REEL_FETCHES) feed(); return; }
         at = c; dir = d;
         for (const [i, bmp] of maps) if (i % every && !near(i, 2)) { bmp.close?.(); maps.delete(i); }
         feed();
@@ -675,6 +704,13 @@ export async function startFilm(pageReady = Promise.resolve()) {
   // Safari's bars fold and unfold and would nudge the frame.
   const codaEl = root.querySelector('.film-coda'), asmEl = root.querySelector('.film-assemble');
   let filmTop = 0, span = 1, stick = 0, coda = 0, close = 0, asm = 0, stageH = 1;
+  // Where the configurator begins, for the browser itself: a phone's fling ends there (scroll-snap-stop, film-extra.css
+  // .snap-end). The page's own catch (arrive) only comes with the page's next moment: a phone busy with the 3D view had
+  // the glide a screen or two past it by then, down in the builds.
+  const stop = document.createElement('i');
+  stop.className = 'film-stop';
+  stop.setAttribute('aria-hidden', 'true');
+  root.append(stop);
   function geometry() {
     const r = root.getBoundingClientRect();
     filmTop = r.top + scrollY;
@@ -685,6 +721,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
     asm = LIVE ? Math.min(all * 0.35, asmEl?.offsetHeight ?? 0) : 0;
     coda = close + asm;
     span = Math.max(1, all - coda);
+    stop.style.top = `${span + coda + 1 - stick}px`;        // (endY(), in the film's own place)
     // The coda closes into the configurator as it is on this screen, at this zoom: its edges, its height, its steps
     // column - measured, not worked out again here. The last text steps into that column, as small as it needs to be
     // to fit (its widest line included: a long word of the heading).
@@ -773,6 +810,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
     if (n3 !== near3d) { near3d = n3; if (assembly) stage3d(); }
     if (a > 0 && assembly && !preparing) engineSoon();
     setMerged(y >= span + coda);                       // (where the stage has let go: no sooner, by a fraction)
+    if (!isFull()) atEnd = merged && Math.abs(lastY - endY()) <= 8;
     steer();
     waiting(a);
     if (t !== target) { target = t; if (booted) { engaged = true; playedOk(); } if (resting) resting = false; }
@@ -812,8 +850,21 @@ export async function startFilm(pageReady = Promise.resolve()) {
   }
   let endUntil = 0;
   for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { endUntil = 0; }, { passive: true });
+  // In a phone's configurator (it holds the screen) the page is at one place, the stage's end. All of the film is as tall
+  // as the screen, so a screen that changes its height - full screen, a keyboard, a bar - moves that place: the page is
+  // put back at it, or the film came back over the configurator and its keys could not be reached.
+  let atEnd = false;
+  const isFull = () => document.documentElement.classList.contains('view-full');
+  const atHome = () => atEnd || document.documentElement.classList.contains('locked');   // (held on it: main.js)
+  addEventListener('b2r:full', () => { if (!isFull()) requestAnimationFrame(() => requestAnimationFrame(resize)); });
   function resize() {
+    if (atHome() && isFull()) return;                          // (the 3D view over everything: nothing under it is measured)
+    const stay = atHome() && stacked.matches;
     geometry();
+    if (stay && !keep && Math.abs(scrollY - endY()) > 1) {
+      dispatchEvent(new Event('b2r:jump'));
+      scrollTo({ top: endY(), behavior: 'instant' });
+    }
     if (keep) {
       const k = keep;
       keep = null;
@@ -1085,7 +1136,9 @@ export async function startFilm(pageReady = Promise.resolve()) {
   };
   const onCatchTouch = (e) => {
     const y = e.touches[0]?.clientY;
-    if (e.type === 'touchstart' || y == null) { catchY = y ?? null; return; }
+    // (a new touch is the visitor's own: the steps scroll at once)
+    if (e.type === 'touchstart') { uncatch(); return; }
+    if (y == null) { catchY = null; return; }
     if (catchY != null && y < catchY && e.cancelable) e.preventDefault();
     catchY = y;
   };
@@ -1099,11 +1152,16 @@ export async function startFilm(pageReady = Promise.resolve()) {
     removeEventListener('touchmove', onCatchTouch, { capture: true });
     removeEventListener('keydown', uncatch, { capture: true });
   }
+  // the finger's last scroll, begun above the configurator (its glide lasts a few seconds at most)
+  let flungAt = 0;
+  const flung = () => flungAt > 0 && performance.now() - flungAt < 5000;
+  const snap = (on) => { document.documentElement.classList.toggle('snap-end', on); if (!on) flungAt = 0; };
   function arrive(prev) {
     const e = endY();
     if (!catchEnd) {
       // (come down into it by a scroll: not a jump, not from under it)
-      if (merged || passing || prev >= e - 1 || lastY < e - 1 || lastY - prev > innerHeight) return;
+      // (a finger's fling from above, however far it went before the page could answer)
+      if (merged || passing || prev >= e - 1 || lastY < e - 1 || (lastY - prev > innerHeight && !flung())) return;
       catchEnd = performance.now() + CATCH_MS;
       addEventListener('wheel', onCatchWheel, { passive: false, capture: true });
       addEventListener('touchstart', onCatchTouch, { passive: true, capture: true });
@@ -1126,7 +1184,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
   // through the film as through any page - not held at the table, not driven into the configurator - until it ends.
   let passing = false, passT = 0;
   const passed = (ms) => { clearTimeout(passT); passT = setTimeout(() => { passing = false; }, ms); };
-  addEventListener('b2r:goto', () => { passing = true; stopAuto(); release(); uncatch(); block(false); passed(500); });
+  addEventListener('b2r:goto', () => { passing = true; snap(false); stopAuto(); release(); uncatch(); block(false); passed(500); });
   addEventListener('scroll', () => { if (passing) passed(300); }, { passive: true, capture: true });
   // The quiet line is up for a while at most: a 3D view that has not the build by then (a slow GPU, a build that did
   // not come) is not waited for any more - the film gives way to the page as it is, the engine renders the PC there.
@@ -1254,8 +1312,19 @@ export async function startFilm(pageReady = Promise.resolve()) {
   // at rest (no finger on it: a phone's glide is over), the stretch that built the PC goes: all of it is above, so the
   // page's place is moved up by as much and nothing on screen moves. Back up from the configurator, the film is right
   // there - not a long way back through the build.
-  addEventListener('touchstart', () => { touching++; }, { passive: true });
-  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, () => { touching = Math.max(0, touching - 1); atRest(); aim(); steer(true); }, { passive: true });
+  // (the fingers counted by the browser: one lifted off something that has just gone from the page is not heard here)
+  addEventListener('touchstart', (e) => {
+    touching = e.touches.length;
+    // (begun above the configurator, on a screen where it is one screen: this scroll ends there at the furthest)
+    const above = !merged && !passing && stacked.matches && scrollY < endY() - 2;
+    // (the browser's stop put on well above it only: Safari goes to a stop nearby the moment there is one, a jump under
+    // the finger; on already, it stays on)
+    const html = document.documentElement.classList;
+    if (!above) snap(false);
+    else if (!html.contains('snap-end') && endY() - scrollY > innerHeight * 0.6) snap(true);
+    flungAt = above ? performance.now() : 0;
+  }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, (e) => { touching = e.touches.length; if (flungAt) flungAt = performance.now(); atRest(); aim(); steer(true); }, { passive: true });
   addEventListener('scroll', () => {
     const y = sy;                                           // (read before the film wrote its styles: track)
     if (y !== wentY) { went = Math.sign(y - wentY); wentY = y; }
@@ -1270,9 +1339,12 @@ export async function startFilm(pageReady = Promise.resolve()) {
   function aim() {
     clearTimeout(aimT);
     aimT = setTimeout(() => {
+      // (at rest a hair short of it - a rounding, the browser's own stop: the film's last text would stay over it)
+      const short = endY() - scrollY;
+      if (!merged && short > 0 && short <= 12 && !touching && !passing && stacked.matches) { scrollTo({ top: endY(), behavior: 'instant' }); return; }
       if (!merged || went <= 0 || touching || !stacked.matches || performance.now() - arrived > 4000) return;
       const t = $('.workbench')?.getBoundingClientRect().top ?? 0;
-      if (!(t < 0 ? -t < innerHeight * 0.8 : t < innerHeight * 0.25)) return;
+      if (!(t < 0 ? -t < innerHeight * 0.8 || flung() : t < innerHeight * 0.25)) return;
       // (never short of where the stage lets go - the film would come back over it: a few px may lie between)
       const to = Math.max(scrollY + t, filmTop - stick + span + coda + 1);
       if (Math.abs(to - scrollY) > 1) scrollTo({ top: to, behavior: CALM.matches ? 'instant' : 'smooth' });
@@ -1308,9 +1380,24 @@ export async function startFilm(pageReady = Promise.resolve()) {
   $('#build')?.addEventListener('focusin', () => { if (!merged) toConfigurator(); });
   function toConfigurator() {
     unheld = true;                                          // (the film skipped: nothing holds it back)
+    snap(false);
     scrollTo({ top: filmTop - stick + span + coda + 1, behavior: 'instant' });
     measure();
     collapse();
+  }
+  // ...and it stays there: a glide of the page still on its way, or sizes that change as the build comes in, could leave it
+  // short of the configurator, the film's last text over it. Looked at again a few times, unless the visitor has the page.
+  let homeT = [];
+  const leave = () => { for (const t of homeT) clearTimeout(t); homeT = []; };
+  for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'b2r:goto', 'b2r:up']) addEventListener(ev, leave, { passive: true, capture: true });
+  function home() {
+    leave();
+    toConfigurator();
+    homeT = [250, 800, 1600, 3000].map((ms) => setTimeout(() => {
+      if (merged && Math.abs(scrollY - endY()) <= 8) return;
+      geometry();
+      toConfigurator();
+    }, ms));
   }
   // The build drives itself on. In its stretch - from the moment the film's picture has become the 3D view to the
   // configurator - the page never stops halfway: a scroll let go there glides on, losing its speed down to a steady
@@ -1425,7 +1512,10 @@ export async function startFilm(pageReady = Promise.resolve()) {
   }
   // a phone's configurator holds the screen: its key takes the page back up into the film (main.js) - the PC comes
   // apart on the way, as it does for a scroll up - to where the film's last frames are
+  // (a build picked under it, or its list: straight to the configurator, where the film has given way - steps.js)
+  addEventListener('b2r:build', (e) => { e.preventDefault(); home(); });
   addEventListener('b2r:up', (e) => {
+    snap(false);
     e.preventDefault();
     glide(filmTop - stick + span, built && !root.classList.contains('bare') ? 2600 : 1600);
   });
@@ -1473,7 +1563,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
       wb.focus({ preventScroll: true });
     };
     // (straight there, both: a visitor who asks for the configurator has it at once, not after the rest of the film)
-    toConfigurator();
+    home();
     focus();
   });
 

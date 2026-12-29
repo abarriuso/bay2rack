@@ -133,6 +133,120 @@ test.describe('on a phone', () => {
     expect(errors).toEqual([]);
   });
 
+  // A build picked under the configurator once left the page a few px short of it, the film's last text still on top.
+  test('a build of the gallery opens in the configurator, and nothing takes the page off it', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/');
+    await expect(page.locator('#film')).toHaveClass(/live/);
+    await page.locator('.beat.on .cta .btn.ghost').click();
+    await page.locator('.gallery .load').first().click();
+    const there = async () => {
+      await expect(page.locator('#film')).toHaveClass(/merged/);
+      await expect(page.locator('html')).toHaveClass(/\blocked\b/);
+      expect(Math.abs(await page.evaluate(() => document.querySelector('.workbench').getBoundingClientRect().top))).toBeLessThanOrEqual(8);
+    };
+    await there();
+    // the keyboard or a screen reader on the keys at the top of the view: the page stays on the configurator
+    for (const key of ['#tabs .tab', '#viewUp', '#viewFull']) {
+      await page.locator(key).first().evaluate((el) => el.focus());
+      await page.waitForTimeout(400);
+      await there();
+    }
+    // one key for the kit, on the screen all the way down the steps
+    await page.locator('.panel').evaluate((el) => { el.scrollTop = 1e6; });
+    await expect(page.locator('#kitBar')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#kit')).toBeHidden();
+    // the 3D view keeps its height as the steps scroll: what is read does not move by itself
+    const tall = () => page.locator('.viewer').evaluate((el) => el.offsetHeight);
+    const before = await tall();
+    await page.locator('.panel').evaluate((el) => { el.scrollTop = 260; });
+    await page.waitForTimeout(500);
+    expect(await tall()).toBe(before);
+    expect(errors).toEqual([]);
+  });
+
+  // A thumb's flings, with their glide: a phone busy with the 3D view had it a screen past the configurator, in the builds.
+  test('flung down the film, the page ends at the configurator', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#film')).toHaveClass(/live/);
+    await page.waitForTimeout(1500);
+    const cdp = await page.context().newCDPSession(page);
+    const fling = async (from, by) => {
+      let t = Date.now() / 1000;
+      const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: t, touchPoints: y == null ? [] : [{ x: 195, y }] });
+      await touch('touchStart', from);
+      for (let i = 1; i <= 9; i++) { t += 0.012; await touch('touchMove', from + by * (i / 9) ** 1.6); await page.waitForTimeout(8); }
+      t += 0.004;
+      await touch('touchEnd');
+    };
+    const top = () => page.evaluate(() => Math.round(document.querySelector('.workbench').getBoundingClientRect().top));
+    let past = 0;
+    for (let i = 0; i < 6 && !(await page.locator('html.locked').count()); i++) {
+      await fling(560, -400);
+      await page.waitForTimeout(1500);
+      past = Math.min(past, await top());
+    }
+    await expect(page.locator('html')).toHaveClass(/\blocked\b/);
+    expect(past).toBeGreaterThanOrEqual(-8);
+    expect(Math.abs(await top())).toBeLessThanOrEqual(8);
+  });
+
+  // The browser's own stop had two places to stop at, a pixel apart: at the wrong one the film's last text stayed over
+  // the configurator.
+  test('let go a little above the configurator, the page is in it, not a hair short', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#film')).toHaveClass(/live/);
+    await page.waitForTimeout(1500);
+    const cdp = await page.context().newCDPSession(page);
+    const top = () => page.evaluate(() => Math.round(document.querySelector('.workbench').getBoundingClientRect().top));
+    for (const short of [150, 60]) {
+      await page.evaluate((short) => {
+        document.documentElement.style.scrollBehavior = 'auto';
+        document.documentElement.classList.remove('locked');
+        scrollTo(0, scrollY + document.querySelector('.workbench').getBoundingClientRect().top - short - 100);
+      }, short);
+      await page.waitForTimeout(600);
+      const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y == null ? [] : [{ x: 195, y }] });
+      await touch('touchStart', 500);
+      for (let y = 490; y >= 385; y -= 7) { await touch('touchMove', y); await page.waitForTimeout(16); }
+      await touch('touchEnd');
+      await page.waitForTimeout(1500);
+      // (in it, held - or left where the finger let go: never at it with the film still over it)
+      const at = await top();
+      if (at < 40) await expect(page.locator('html')).toHaveClass(/\blocked\b/);
+      else expect(at).toBeGreaterThan(40);
+    }
+  });
+
+  // The film above the configurator is as tall as the screen: another height (full screen, a keyboard, a browser's bar)
+  // put the film back over it, its keys out of reach - a black screen in Safari's engine.
+  test('the screen changes its height, and the configurator stays: full screen, a keyboard', async ({ page }) => {
+    await page.goto('/#bays=4');
+    const there = async () => {
+      await expect(page.locator('#film')).toHaveClass(/merged/);
+      await expect(page.locator('html')).toHaveClass(/\blocked\b/);
+      await expect(page.locator('.workbench')).toHaveCSS('opacity', '1');
+    };
+    const top = () => page.evaluate(() => Math.abs(document.querySelector('.workbench').getBoundingClientRect().top));
+    await there();
+    await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.resolve(); });   // (the window is resized here)
+    for (const by of [80, -240, 0]) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height + by });
+      await page.waitForTimeout(700);
+      await there();
+      expect(await top(), `${by} px`).toBeLessThanOrEqual(8);
+    }
+    await page.locator('#viewFull').click();
+    await page.setViewportSize({ width: viewport.width, height: viewport.height + 80 });
+    await page.waitForTimeout(700);
+    await there();
+    await page.locator('#viewFull').click();
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(700);
+    await there();
+    expect(await top()).toBeLessThanOrEqual(8);
+  });
+
   // In the configurator, the phone turned on its side and back: the page above it is laid out anew, and the page once
   // came back under it, among the builds, no longer held.
   test('turned on its side and back, the configurator is where it was', async ({ page }) => {

@@ -82,9 +82,9 @@ function snapshot(w, hgt) {
   try {
     for (const [m] of marks) m.visible = false;
     r.setPixelRatio(1);
-    v.composer.setPixelRatio?.(1);
+    if (!v.direct) v.composer.setPixelRatio?.(1);
     r.setSize(w, hgt, false);
-    v.composer.setSize(w, hgt);
+    if (!v.direct) v.composer.setSize(w, hgt);
     cam.aspect = w / hgt;
     const box = v.focus ?? v.whole;
     const center = box.getCenter(cam.position.clone());
@@ -98,7 +98,7 @@ function snapshot(w, hgt) {
     cam.far = dist * 30;
     cam.lookAt(center);
     cam.updateProjectionMatrix();
-    v.composer.render();
+    v.draw();
     const c = h('canvas', { width: w, height: hgt });
     const g = c.getContext('2d');
     // (the view sees through to its studio, the page's: painted under it here as style.css has it)
@@ -115,7 +115,7 @@ function snapshot(w, hgt) {
     return null;
   } finally {
     r.setPixelRatio(pr);
-    v.composer.setPixelRatio?.(pr);
+    if (!v.direct) v.composer.setPixelRatio?.(pr);
     cam.position.copy(saved.pos);
     cam.near = saved.near;
     cam.far = saved.far;
@@ -235,7 +235,11 @@ async function drawCard(shot, facts) {
     font('500 11.5px "Martian Mono Variable", ui-monospace, monospace', false, '1px');
     g.fillText(t('card_case').toUpperCase(), X, caseY + 34);
     g.fillStyle = ink;
-    font('650 28px "Archivo Variable", sans-serif', true, '0px');
+    // (a long name smaller before it is cut)
+    let px = 28;
+    font(`650 ${px}px "Archivo Variable", sans-serif`, true, '0px');
+    const nw = g.measureText(facts.caseName).width;
+    if (nw > CW) { px = Math.max(20, Math.floor(px * CW / nw)); font(`650 ${px}px "Archivo Variable", sans-serif`, true, '0px'); }
     g.fillText(fit(facts.caseName, CW), X, caseY + 72);
   }
   // the address, at the foot

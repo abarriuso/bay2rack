@@ -770,8 +770,9 @@ export function buildONT(pos) {
 function plug(end, dir, color) {
   const g = new THREE.Group();
   const boot = box(-5, 0, -4, 10, 13, 8, MAT.gloss(color), 2);
-  const head = box(-6, -12, -4.5, 12, 12, 9, new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.1, transmission: 0.85, thickness: 3, transparent: true, opacity: 0.5 }), 1);
+  const head = box(-6, -12, -4.5, 12, 12, 9, new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.1, transparent: true, opacity: 0.32 }), 1);
+  // (clear plastic by its opacity alone: `transmission` had three.js draw the whole scene once more in every frame)
   g.add(boot, head);
   g.position.copy(end);
   g.lookAt(end.clone().add(dir));

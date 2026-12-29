@@ -2,7 +2,7 @@
 // printer, as many plates as they need), what each one roughly takes in filament and time, and what to do next.
 // Everything comes from the STLs the kit just made (their triangles), in the page.
 import { t, lang } from './i18n.js';
-import { $, h, num, S, CALM } from './state.js';
+import { $, h, num, S, bringIn } from './state.js';
 import { pieceLabel } from './tabs.js';
 import { modal, closeButton } from './share.js';
 
@@ -250,7 +250,7 @@ function layout(pieces, v, testsOnly, close, observers) {
       close();
       const card = $('#bom')?.closest('.card');
       if (!card) return;
-      card.scrollIntoView({ block: 'start', behavior: CALM.matches ? 'auto' : 'smooth' });
+      bringIn(card);
       card.setAttribute('tabindex', '-1');
       card.focus({ preventScroll: true });
     } });
