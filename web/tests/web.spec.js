@@ -228,13 +228,16 @@ test.describe('on a phone', () => {
       await expect(page.locator('.workbench')).toHaveCSS('opacity', '1');
     };
     const top = () => page.evaluate(() => Math.abs(document.querySelector('.workbench').getBoundingClientRect().top));
+    // (the page is put back in the frame that shows the new size, and the 3D view without a GPU can take a second to
+    // let one through: measured sooner, it is a layout nobody sees)
+    const home = (when) => expect.poll(top, { message: when, timeout: 10_000 }).toBeLessThanOrEqual(8);
     await there();
     await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.resolve(); });   // (the window is resized here)
     for (const by of [80, -240, 0]) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height + by });
       await page.waitForTimeout(700);
       await there();
-      expect(await top(), `${by} px`).toBeLessThanOrEqual(8);
+      await home(`${by} px`);
     }
     await page.locator('#viewFull').click();
     await page.setViewportSize({ width: viewport.width, height: viewport.height + 80 });
@@ -244,7 +247,7 @@ test.describe('on a phone', () => {
     await page.setViewportSize(viewport);
     await page.waitForTimeout(700);
     await there();
-    expect(await top()).toBeLessThanOrEqual(8);
+    await home('back from the full screen');
   });
 
   // In the configurator, the phone turned on its side and back: the page above it is laid out anew, and the page once
