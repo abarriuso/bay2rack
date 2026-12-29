@@ -331,6 +331,7 @@ export class Viewer {
     this.ease *= 0.75;
     this.size = null;
     this.resize();
+    this.draw();                                          // (its buffer made anew is empty: not a blank frame)
   }
 
   // something changed on screen: a frame is asked for

@@ -810,6 +810,7 @@ export async function startFilm(pageReady = Promise.resolve()) {
     if (n3 !== near3d) { near3d = n3; if (assembly) stage3d(); }
     if (a > 0 && assembly && !preparing) engineSoon();
     setMerged(y >= span + coda);                       // (where the stage has let go: no sooner, by a fraction)
+    if (!isFull()) atEnd = merged && Math.abs(lastY - endY()) <= 8;
     steer();
     waiting(a);
     if (t !== target) { target = t; if (booted) { engaged = true; playedOk(); } if (resting) resting = false; }
@@ -849,8 +850,21 @@ export async function startFilm(pageReady = Promise.resolve()) {
   }
   let endUntil = 0;
   for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { endUntil = 0; }, { passive: true });
+  // In a phone's configurator (it holds the screen) the page is at one place, the stage's end. All of the film is as tall
+  // as the screen, so a screen that changes its height - full screen, a keyboard, a bar - moves that place: the page is
+  // put back at it, or the film came back over the configurator and its keys could not be reached.
+  let atEnd = false;
+  const isFull = () => document.documentElement.classList.contains('view-full');
+  const atHome = () => atEnd || document.documentElement.classList.contains('locked');   // (held on it: main.js)
+  addEventListener('b2r:full', () => { if (!isFull()) requestAnimationFrame(() => requestAnimationFrame(resize)); });
   function resize() {
+    if (atHome() && isFull()) return;                          // (the 3D view over everything: nothing under it is measured)
+    const stay = atHome() && stacked.matches;
     geometry();
+    if (stay && !keep && Math.abs(scrollY - endY()) > 1) {
+      dispatchEvent(new Event('b2r:jump'));
+      scrollTo({ top: endY(), behavior: 'instant' });
+    }
     if (keep) {
       const k = keep;
       keep = null;
@@ -1122,7 +1136,9 @@ export async function startFilm(pageReady = Promise.resolve()) {
   };
   const onCatchTouch = (e) => {
     const y = e.touches[0]?.clientY;
-    if (e.type === 'touchstart' || y == null) { catchY = y ?? null; return; }
+    // (a new touch is the visitor's own: the steps scroll at once)
+    if (e.type === 'touchstart') { uncatch(); return; }
+    if (y == null) { catchY = null; return; }
     if (catchY != null && y < catchY && e.cancelable) e.preventDefault();
     catchY = y;
   };
@@ -1301,8 +1317,12 @@ export async function startFilm(pageReady = Promise.resolve()) {
     touching = e.touches.length;
     // (begun above the configurator, on a screen where it is one screen: this scroll ends there at the furthest)
     const above = !merged && !passing && stacked.matches && scrollY < endY() - 2;
+    // (the browser's stop put on well above it only: Safari goes to a stop nearby the moment there is one, a jump under
+    // the finger; on already, it stays on)
+    const html = document.documentElement.classList;
+    if (!above) snap(false);
+    else if (!html.contains('snap-end') && endY() - scrollY > innerHeight * 0.6) snap(true);
     flungAt = above ? performance.now() : 0;
-    snap(above);
   }, { passive: true });
   for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, (e) => { touching = e.touches.length; if (flungAt) flungAt = performance.now(); atRest(); aim(); steer(true); }, { passive: true });
   addEventListener('scroll', () => {
@@ -1319,6 +1339,9 @@ export async function startFilm(pageReady = Promise.resolve()) {
   function aim() {
     clearTimeout(aimT);
     aimT = setTimeout(() => {
+      // (at rest a hair short of it - a rounding, the browser's own stop: the film's last text would stay over it)
+      const short = endY() - scrollY;
+      if (!merged && short > 0 && short <= 12 && !touching && !passing && stacked.matches) { scrollTo({ top: endY(), behavior: 'instant' }); return; }
       if (!merged || went <= 0 || touching || !stacked.matches || performance.now() - arrived > 4000) return;
       const t = $('.workbench')?.getBoundingClientRect().top ?? 0;
       if (!(t < 0 ? -t < innerHeight * 0.8 || flung() : t < innerHeight * 0.25)) return;

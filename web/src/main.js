@@ -66,7 +66,7 @@ function chrome() {
 // the page's keys and its scrolling: nothing of the model (the configurator's own keys: configurator.js)
 function wire() {
   // (a press too: a build picked among the builds goes to the configurator, and was brought back to them)
-  const GO_STOP = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  const GO_STOP = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'b2r:build'];
   let goT = [], goStop = () => {};
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -155,36 +155,7 @@ function wire() {
     if (y < 8 || y < panelY - 6) root.remove('head-off');
     else if (y > panelY + 6) root.add('head-off');
     if (Math.abs(y - panelY) > 6 || y < 8) panelY = y;
-    settle();
   }, { passive: true });
-  // the steps scrolled on: the 3D view gives them some of its height (back at their top, or at a touch on it) - once
-  // the scroll is at rest and the finger is off, never under it: the text jumped up as it was read
-  let restT = 0, finger = false;
-  for (const ev of ['touchstart', 'touchend', 'touchcancel'])
-    panel?.addEventListener(ev, (e) => { finger = e.touches.length > 0; }, { passive: true });
-  const settle = () => {
-    clearTimeout(restT);
-    restT = setTimeout(() => {
-      if (finger) { settle(); return; }
-      const y = panel.scrollTop;
-      if (y > innerHeight * 0.12 + 60) low(true);          // (past what the view gives, or the steps would be at their top again)
-      else if (y < 8) low(false);
-    }, 120);
-  };
-  const low = (on) => {
-    const root = document.documentElement.classList;
-    if (root.contains('view-low') === on) return;
-    const y = panel.scrollTop, top = panel.getBoundingClientRect().top;
-    root.toggle('view-low', on);
-    const by = panel.getBoundingClientRect().top - top;
-    // (what is read stays where it is on the screen: only the edge of the view moves. At their top, the steps slide
-    // down from under it)
-    if (y >= 8) { panel.scrollTop = y + by; panelY = panel.scrollTop; }
-    else if (by > 0 && !CALM.matches)
-      for (const el of [$('.panel-head'), $('#steps')]) el?.animate?.([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-    requestAnimationFrame(() => requestAnimationFrame(() => viewer?.fit()));     // (the build framed for its new shape)
-  };
-  $('#view')?.addEventListener('click', () => low(false));
   narrow.addEventListener('change', head);
   // the air of the scroll, all down the page and the steps: as fast as they move, softer than the film's at its end
   // (sound.js); a jump of the page's place (a link, the film's own) is no scroll
@@ -205,15 +176,18 @@ function wire() {
   // steps scroll inside it, a finger on the 3D view turns the build). Out of it by its key at the corner of the view -
   // or a link of the page, which takes the page elsewhere. (A scroll reads nothing while it is not held.)
   const wb = $('.workbench'), doc = document.documentElement.classList;
-  let holdT = 0;
+  let holdT = 0, lockH = 0;
   const typing = () => !!document.activeElement?.matches('input:not([type=checkbox], [type=radio], [type=range], [type=color]), textarea');
   // (square: the page at rest on the configurator - its top at the screen's top, or under the header)
   const padTop = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   let square = false, turning = 0;
   const hold = () => {
     clearTimeout(holdT);
+    if (doc.contains('view-full')) return;                  // (the 3D view is over the page: its place is of no matter)
     const keep = performance.now() < turning;               // (being put back after a turn: see below)
     if (doc.contains('locked')) {
+      // (the screen another height: the page's place is another too, and the film puts it back - looked at again then)
+      if (innerHeight !== lockH) { lockH = innerHeight; holdT = setTimeout(hold, 250); return; }
       // Moved a little, and not by the visitor (the page is held): a screen reader, the keyboard's focus, a phone's
       // keyboard coming up. Its target is in the configurator still, so the page is put back square on it - once the
       // field is left, if it is one being typed in (the phone keeps it clear of its keyboard)
@@ -230,7 +204,7 @@ function wire() {
     holdT = setTimeout(() => {
       const top = wb.getBoundingClientRect().top;
       if (!keep) square = Math.abs(top) <= 8 || Math.abs(top - padTop()) <= 8;
-      if (narrow.matches && Math.abs(top) <= 8 && !$('#film:not(.plain):not(.merged)')) doc.add('locked');
+      if (narrow.matches && Math.abs(top) <= 8 && !$('#film:not(.plain):not(.merged)')) { lockH = innerHeight; doc.add('locked'); }
     }, 250);
   };
   addEventListener('scroll', hold, { passive: true, capture: true });
@@ -262,6 +236,7 @@ function wire() {
   const setFull = (on) => {
     if (doc.contains('view-full') === on) return;
     doc.toggle('view-full', on);
+    dispatchEvent(new Event('b2r:full'));                    // (film.js: the page under it back in its place)
     fullKey.replaceChildren(svgEl(on ? ICONS.fullOff : ICONS.full));
     const k = on ? 'view_full_off' : 'view_full';
     fullKey.dataset.i18nTip = fullKey.dataset.i18nAria = k;

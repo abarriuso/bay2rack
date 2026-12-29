@@ -7,7 +7,7 @@ on the photos and in the MakerWorld notes.
 
 - The web on a phone: a build of the gallery opens in the configurator (it stopped on the film's last text, still
   over it); the keyboard or a screen reader on the keys at the top of the 3D view no longer takes the page off it;
-  the 3D view gives the steps its height once the scroll is at rest, and the text being read stays where it is (it
+  the 3D view keeps one height as the steps scroll, and the text being read stays where it is (it
   jumped); one download button, on screen all the way down, and a real button to the builds. The first text reads on
   the smallest phones in the dark, the list of pieces is no longer cut, the blueprint's title is off its sizes, and
   the downloads fit 320 px.
@@ -15,6 +15,9 @@ on the photos and in the MakerWorld notes.
   with half the work per frame - straight to the screen, and no `transmission` materials (on any device: they had the
   whole scene drawn twice). It draws fewer pixels by itself on a phone that cannot keep up. A fling down the film ends
   at the configurator, by the browser itself (`scroll-snap-stop`): it went past it, down into the builds.
+- A phone's screen that changes its height (the 3D view on the whole screen, a keyboard, a bar) no longer brings the film
+  back over the configurator - a black screen in Safari. Let go near the end of the film, the page goes into the
+  configurator, never a pixel short of it. The film's texts no longer cross: one goes before the next comes.
 - The film on a phone's connection: the frames on the way of the scroll are asked for first, and a fast scroll takes one
   in two or four of them, instead of every one late (at 5 Mbit, some 28 pictures a second where there were 16).
 - The web everywhere: the pictograms of the steps have their colours back (black on black in the dark), the bar of the

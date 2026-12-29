@@ -164,9 +164,10 @@ button:disabled { opacity: .45; cursor: default; }
   position: absolute; top: 50%; left: max(var(--gutter-l), calc((100% - var(--page)) / 2 + var(--gutter)));
   width: min(52ch, 38%); display: grid; gap: var(--s-4); color: var(--ink);
   opacity: 0; transform: translateY(calc(-50% + 18px)); pointer-events: none;
-  transition: opacity .32s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .14s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.beat.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+/* (one text goes before the next comes: both half seen in the same place could not be read) */
+.beat.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; transition: opacity .28s ease .13s, transform .5s cubic-bezier(.2, .8, .2, 1) .1s; }
 /* (a link of a text that has the keyboard focus is never invisible: film.js takes the film to it) */
 .beat:focus-within { opacity: 1; }
 /* (the second size of each big heading: its longest word, BAY2RACK about 6.9 em, never wider than a phone's column) */
@@ -702,7 +703,7 @@ button:disabled { opacity: .45; cursor: default; }
   .layout { padding-inline: 0; gap: 0; }
   .workbench {
     display: flex; flex-direction: column; align-items: stretch;
-    height: 100svh; height: 100dvh; max-height: none; scroll-snap-align: start; scroll-margin-top: calc(-1 * var(--top-h));
+    height: 100svh; height: 100dvh; max-height: none; scroll-margin-top: calc(-1 * var(--top-h));
     border: 0; border-radius: 0;
   }
   .stage { display: contents; }
@@ -728,12 +729,6 @@ button:disabled { opacity: .45; cursor: default; }
   html:is(.locked, .view-full) .viewer :is(.tabs, .legend, .vx-corner) { translate: none; }
   html:is(.locked, .view-full) #view canvas { touch-action: none !important; }
   html.locked .panel { overscroll-behavior-y: contain; }
-  /* the steps scrolled on (main.js): a lower 3D view, more room for them */
-  html.view-low:not(.view-full) .viewer { height: max(170px, 26svh); min-height: 170px; }
-  /* (a glimpse of the build: its keys away until it is back to its height - a touch on it) */
-  .viewer .tabs { transition: translate .25s ease, opacity .2s ease; }
-  .viewer .floatbar { transition: opacity .2s ease; }
-  html.view-low:not(.view-full) .viewer :is(.tabs, .floatbar) { opacity: 0; pointer-events: none; }
   /* the 3D view on the whole screen */
   html.view-full .viewer { position: fixed; inset: 0; z-index: 40; height: 100vh; height: 100dvh; max-height: none; min-height: 0; border: 0; }
   .panel {
@@ -805,8 +800,9 @@ button:disabled { opacity: .45; cursor: default; }
   .floatbar { gap: 4px; left: 8px; right: 8px; bottom: 8px; flex-wrap: nowrap; }
   .floatbar .status.ok { display: none; }
   .floatbar .status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* the steps get the room: a lower 3D view, the kit's bar only its button */
-  .viewer { height: min(38vh, 400px); height: min(38svh, 400px); }
+  /* the steps get the room: a lower 3D view, one height all the way (it shrank as the steps scrolled, and the page
+     moved under the thumb), the kit's bar only its button */
+  .viewer { height: min(33vh, 360px); height: min(33svh, 360px); }
   .kit-bar small { display: none; }
   .floatbar .pill { padding: 5px 8px; font-size: 12px; }
   .status { font-size: 12px; padding: 6px 8px; }
