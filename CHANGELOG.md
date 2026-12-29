@@ -37,6 +37,8 @@ on the photos and in the MakerWorld notes.
   cover and every test piece, with the film's 2K frames as its pictures, and a third print profile (bezels and the
   floppy cover). The README shows the site's film and the new pieces; the old README film (its GIF, its stills and
   `scripts/blender/encode.py`) is gone.
+- Web: Real builds, under the gallery: four photos of builds by other people (`docs/builds`, a 640 px copy and the
+  full size), with a short line for each build in English and Spanish. The Spanish page takes the photos' `srcset` one folder up.
 - Button panel, a row of your own: `btn_row` lists it left to right, joined with + - buttons (power, reset,
   turbo), LEDs (led_power, led_hdd, led_turbo) and vents (vent: the vented stretches share the room the rest
   leaves) - for every button type; empty keeps the usual row (`btn_count`, `btn_turbo`, `btn_led`), unchanged. The
