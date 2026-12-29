@@ -5,6 +5,23 @@ on the photos and in the MakerWorld notes.
 
 ## Unreleased
 
+- The web on a phone: a build of the gallery opens in the configurator (it stopped on the film's last text, still
+  over it); the keyboard or a screen reader on the keys at the top of the 3D view no longer takes the page off it;
+  the 3D view keeps one height as the steps scroll, and the text being read stays where it is (it
+  jumped); one download button, on screen all the way down, and a real button to the builds. The first text reads on
+  the smallest phones in the dark, the list of pieces is no longer cut, the blueprint's title is off its sizes, and
+  the downloads fit 320 px.
+- The web's 3D view on a phone: as sharp as the screen and with smooth edges (it was drawn at half its pixels, jagged),
+  with half the work per frame - straight to the screen, and no `transmission` materials (on any device: they had the
+  whole scene drawn twice). It draws fewer pixels by itself on a phone that cannot keep up. A fling down the film ends
+  at the configurator, by the browser itself (`scroll-snap-stop`): it went past it, down into the builds.
+- A phone's screen that changes its height (the 3D view on the whole screen, a keyboard, a bar) no longer brings the film
+  back over the configurator - a black screen in Safari. Let go near the end of the film, the page goes into the
+  configurator, never a pixel short of it. The film's texts no longer cross: one goes before the next comes.
+- The film on a phone's connection: the frames on the way of the scroll are asked for first, and a fast scroll takes one
+  in two or four of them, instead of every one late (at 5 Mbit, some 28 pictures a second where there were 16).
+- The web everywhere: the pictograms of the steps have their colours back (black on black in the dark), the bar of the
+  3D view stays in one row, and headings of two lines have air between them.
 - The site's texts say what the project is: open-source printed parts that put the 5.25" bays of an old PC case to
   work with a modern PC inside (fans, buttons, disk trays, switches, ports, cable pass-throughs or a 6" rack), that
   fit almost any case (SFF-8551 holes) and that come with test pieces to check the fit first. No slogans. The film's
@@ -20,6 +37,8 @@ on the photos and in the MakerWorld notes.
   cover and every test piece, with the film's 2K frames as its pictures, and a third print profile (bezels and the
   floppy cover). The README shows the site's film and the new pieces; the old README film (its GIF, its stills and
   `scripts/blender/encode.py`) is gone.
+- Web: Real builds, under the gallery: four photos of builds by other people (`docs/builds`, a 640 px copy and the
+  full size), with a short line for each build in English and Spanish. The Spanish page takes the photos' `srcset` one folder up.
 - Button panel, a row of your own: `btn_row` lists it left to right, joined with + - buttons (power, reset,
   turbo), LEDs (led_power, led_hdd, led_turbo) and vents (vent: the vented stretches share the room the rest
   leaves) - for every button type; empty keeps the usual row (`btn_count`, `btn_turbo`, `btn_led`), unchanged. The

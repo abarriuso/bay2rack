@@ -12,6 +12,8 @@
   --rule: #dcdcdc;
   --edge: #8a8a8a;          /* the edge of a field or a control: 3:1 on the plates */
   --signal: #d81f12;        /* the red of the display */
+  --signal-ink: #ffffff;    /* a number on it */
+  --accent: var(--ink); --accent-2: var(--edge);   /* the pictograms (icons.js): the printed part, and its quieter piece */
   --key: #0a0a0a;           /* what you press: the main button, the choice that is on */
   --key-ink: #ffffff;
   --tape: #0a0a0a;
@@ -43,7 +45,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ground: #000000; --plate: #0b0b0b; --plate-2: #161616; --ink: #f5f5f5; --ink-2: #b3b3b3; --ink-3: #8a8a8a;
-    --rule: #262626; --edge: #6b6b6b; --signal: #ff4b3e; --key: #f5f5f5; --key-ink: #0a0a0a; --tape: #f5f5f5; --tape-ink: #0a0a0a;
+    --rule: #262626; --edge: #6b6b6b; --signal: #ff4b3e; --signal-ink: #0a0a0a; --key: #f5f5f5; --key-ink: #0a0a0a; --tape: #f5f5f5; --tape-ink: #0a0a0a;
     --ok: #4ade80; --warn: #f2b84b; --note: #a3a3a3; --stage: #0a0a0a; --studio-in: #3e3f42; --studio-out: #121316;
     --tip-bg: #f5f5f5; --tip-ink: #0a0a0a; --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 18px 40px -22px rgba(0, 0, 0, .9);
     color-scheme: dark;
@@ -51,7 +53,7 @@
 }
 :root[data-theme="dark"] {
   --ground: #000000; --plate: #0b0b0b; --plate-2: #161616; --ink: #f5f5f5; --ink-2: #b3b3b3; --ink-3: #8a8a8a;
-  --rule: #262626; --edge: #6b6b6b; --signal: #ff4b3e; --key: #f5f5f5; --key-ink: #0a0a0a; --tape: #f5f5f5; --tape-ink: #0a0a0a;
+  --rule: #262626; --edge: #6b6b6b; --signal: #ff4b3e; --signal-ink: #0a0a0a; --key: #f5f5f5; --key-ink: #0a0a0a; --tape: #f5f5f5; --tape-ink: #0a0a0a;
   --ok: #4ade80; --warn: #f2b84b; --note: #a3a3a3; --stage: #0a0a0a; --studio-in: #3e3f42; --studio-out: #121316;
   --tip-bg: #f5f5f5; --tip-ink: #0a0a0a; --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 18px 40px -22px rgba(0, 0, 0, .9);
   color-scheme: dark;
@@ -162,9 +164,10 @@ button:disabled { opacity: .45; cursor: default; }
   position: absolute; top: 50%; left: max(var(--gutter-l), calc((100% - var(--page)) / 2 + var(--gutter)));
   width: min(52ch, 38%); display: grid; gap: var(--s-4); color: var(--ink);
   opacity: 0; transform: translateY(calc(-50% + 18px)); pointer-events: none;
-  transition: opacity .32s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .14s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.beat.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+/* (one text goes before the next comes: both half seen in the same place could not be read) */
+.beat.on { opacity: 1; transform: translateY(-50%); pointer-events: auto; transition: opacity .28s ease .13s, transform .5s cubic-bezier(.2, .8, .2, 1) .1s; }
 /* (a link of a text that has the keyboard focus is never invisible: film.js takes the film to it) */
 .beat:focus-within { opacity: 1; }
 /* (the second size of each big heading: its longest word, BAY2RACK about 6.9 em, never wider than a phone's column) */
@@ -196,6 +199,12 @@ button:disabled { opacity: .45; cursor: default; }
   .beat { top: auto; bottom: max(clamp(20px, 6svh, 56px), env(safe-area-inset-bottom, 0px)); left: var(--gutter-l); right: var(--gutter-r); width: auto; max-width: 46ch; transform: translateY(18px); }
   .beat.on { transform: none; }
   .film.plain .beat { transform: none; }
+}
+
+/* the smallest phones: the first text takes over half the screen, so its shade climbs as high */
+@media (max-aspect-ratio: 4/3) and (max-width: 379px) and (max-height: 700px) {
+  .film-shade { background: linear-gradient(0deg, var(--film-bg) 0%, var(--film-bg) 58%, transparent 86%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--film-bg) 96%, transparent) 0%, color-mix(in srgb, var(--film-bg) 90%, transparent) 56%, color-mix(in srgb, var(--film-bg) 70%, transparent) 66%, transparent 86%); }
 }
 
 /* a short, wide screen (a phone on its side): the texts sized by the height, so the first one stays in its column
@@ -257,6 +266,16 @@ button:disabled { opacity: .45; cursor: default; }
 .shot h3 { font-size: 1.08rem; font-weight: 720; font-stretch: 104%; }
 .shot p { color: var(--ink-2); font-size: .93rem; max-width: 60ch; }
 .shot .spec { font: 500 12px/1.4 var(--f-mono); font-stretch: 87.5%; color: var(--ink-3); }
+/* real builds: photos by other people under the renders, four in a row (two on a phone) */
+.real-builds { margin-top: var(--s-7); border-top: 1px solid var(--rule); padding-top: var(--s-5); display: grid; gap: var(--s-2); }
+.real-builds h3 { font-size: 1.3rem; font-weight: 760; font-stretch: 112%; text-transform: uppercase; letter-spacing: -.01em; }
+.real-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-3); }
+.real { margin: 0; display: grid; grid-template-rows: auto 1fr; gap: var(--s-2); min-width: 0; }
+.real img {
+  width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block;
+  border: 1px solid var(--rule); border-radius: var(--r-s); background: var(--stage);
+}
+.real figcaption { color: var(--ink-2); font-size: .93rem; }
 .load {
   justify-self: start; align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: auto; padding: 0; border: 0; background: none;
   color: var(--signal); font-weight: 650; font-size: .93rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
@@ -293,6 +312,7 @@ button:disabled { opacity: .45; cursor: default; }
 .panel {
   position: relative; height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; min-width: 0;
   padding: var(--s-5) var(--s-4) var(--s-6); border-right: 1px solid var(--rule);
+  scroll-padding-bottom: 80px;              /* (what the keyboard reaches comes up clear of the kit's bar) */
 }
 .panel-title { font: 600 12px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin: 0 4px; }
 .panel-head { display: flex; align-items: center; gap: 4px; margin: 0 0 var(--s-3); }
@@ -307,7 +327,7 @@ button:disabled { opacity: .45; cursor: default; }
 
 .step { border-top: 1px solid var(--rule); padding: var(--s-4) 4px; }
 /* the three groups of steps: your case, what goes in, making it */
-.step-group { font: 600 12px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
+.step-group { font: 600 12px/1.35 var(--f-mono); font-stretch: 87.5%; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
   margin: var(--s-6) 4px var(--s-1); }
 .step-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .step-group + .step { border-top: 0; padding-top: var(--s-2); }
@@ -408,7 +428,7 @@ button:disabled { opacity: .45; cursor: default; }
 .rows { display: grid; gap: 6px; }
 .row { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 8px; }
 .row .u { min-width: 0; font: 600 12px/1.25 var(--f-mono); font-stretch: 87.5%; color: var(--ink-3); overflow-wrap: anywhere; }
-.row .u small { display: block; font: inherit; font-weight: 500; font-size: 11px; opacity: 0.8; }
+.row .u small { display: block; font: inherit; font-weight: 500; font-size: 11px; }
 .select { width: 100%; min-width: 0; text-overflow: ellipsis; padding: 7px 28px 7px 10px; border: 1px solid var(--edge); border-radius: var(--r-s); background: var(--plate-2); color: var(--ink);
   -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-3) 50%);
   background-size: 5px 5px; background-position: right 15px center, right 10px center; background-repeat: no-repeat; }
@@ -523,7 +543,8 @@ button:disabled { opacity: .45; cursor: default; }
 .param .sel-face > .face { font-size: 13.5px; }
 @media (forced-colors: active) { .sel-face > .face { display: none; } .sel-face > .select { color: CanvasText; } }
 .vx-corner { display: none; }
-.floatbar { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* (the case's name gives way before a key falls to a second row; what does fall there stays by the others, at the right) */
+.floatbar { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; }
 .floatbar .pill { background: var(--plate); background: color-mix(in srgb, var(--plate) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   padding: 6px 12px; font-size: 13px; }
 .spacer { flex: 1; }
@@ -532,7 +553,7 @@ button:disabled { opacity: .45; cursor: default; }
   background: var(--plate); background: color-mix(in srgb, var(--plate) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 1px solid var(--rule);
 }
-.case-name { color: var(--ink); }
+.case-name { color: var(--ink); flex: 999 1 110px; min-width: 0; max-width: max-content; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status:empty { display: none; }
 .status.busy::before {
   content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; vertical-align: -1px;
@@ -544,20 +565,21 @@ button:disabled { opacity: .45; cursor: default; }
 .warn-badge .badge-n { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.results { display: grid; gap: var(--s-4); }
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 .downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .check { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; cursor: pointer; }
 .check input { accent-color: var(--key); }
 .prebuilt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
-.prebuilt .label { font: 500 12px var(--f-mono); color: var(--ink-3); }
-.file { font: 500 12px var(--f-mono); font-stretch: 87.5%; padding: 4px 9px; border-radius: var(--r-s); background: var(--plate); border: 1px solid var(--rule); text-decoration: none; }
-.file::before { content: "↓ "; color: var(--signal); }
+.prebuilt:empty { display: none; }
+.prebuilt .label { font: 500 12px/1.35 var(--f-mono); color: var(--ink-3); }
+.file { display: inline-flex; align-items: center; font: 500 12px var(--f-mono); font-stretch: 87.5%; padding: 4px 9px; border-radius: var(--r-s); background: var(--plate); border: 1px solid var(--rule); text-decoration: none; }
+.file::before { content: "↓"; margin-right: .6em; color: var(--signal); }
 .cards-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
 .card { background: var(--plate); border: 1px solid var(--rule); border-radius: var(--r-s); padding: 14px 16px; min-width: 0; }
-.card h3 { margin: 0 0 8px; font: 600 12px/1 var(--f-mono); font-stretch: 87.5%; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+.card h3 { margin: 0 0 8px; font: 600 12px/1.35 var(--f-mono); font-stretch: 87.5%; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); }
 .card ul { margin: 0; padding-left: 18px; }
 .card li { margin: 4px 0; font-size: 14px; overflow-wrap: anywhere; }
-.bom .bom-group { list-style: none; margin: var(--s-4) 0 2px -18px; font: 600 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.bom .bom-group { list-style: none; margin: var(--s-4) 0 2px -18px; font: 600 12px/1.35 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .bom .bom-group:first-child { margin-top: 0; }
 .row-head { display: block; font-size: 13.5px; margin: var(--s-3) 0 0; }
 .row-head:first-child { margin-top: 0; }
@@ -584,7 +606,8 @@ button:disabled { opacity: .45; cursor: default; }
 .vec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 
 /* filament swatches */
-.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* (room for the ring of the one that is on: a fold clips what leaves it) */
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 3px; }
 .swatches .label { font-size: 13px; color: var(--ink-3); margin-right: 2px; }
 .swatch {
   width: 26px; height: 26px; border-radius: 50%; cursor: pointer; padding: 0; background: var(--c);
@@ -662,6 +685,9 @@ button:disabled { opacity: .45; cursor: default; }
   .workbench { --panel-w: 350px; }
   .cards-2 { grid-template-columns: minmax(0, 1fr); }
 }
+/* (beside the steps, a view too narrow for the whole bar: the keys stay in one row, the case's name and the slider go) */
+@media (min-width: 901px) and (max-width: 1100px), (max-width: 900px) and (min-aspect-ratio: 5/4) { .case-name, .viewer .vx-range { display: none; } }
+@media (max-width: 900px) and (min-aspect-ratio: 5/4) { .floatbar .status.ok { display: none; } }
 /* ------------------------------------------------------------ tablet */
 @media (max-width: 1080px) {
   .gallery { grid-auto-columns: clamp(260px, 44%, 420px); }
@@ -669,6 +695,7 @@ button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 900px) {
   .nav { display: none; }
   .section-head { grid-template-columns: minmax(0, 1fr); }
+  .real-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); }
 }
 /* narrow and upright (phones, tablets): the configurator is one screen, the 3D view on top and the steps (and then
    the downloads) scrolling on their own below it, so nothing slides under the view and each area keeps its own touch.
@@ -687,7 +714,7 @@ button:disabled { opacity: .45; cursor: default; }
   .layout { padding-inline: 0; gap: 0; }
   .workbench {
     display: flex; flex-direction: column; align-items: stretch;
-    height: 100svh; height: 100dvh; max-height: none; scroll-snap-align: start; scroll-margin-top: calc(-1 * var(--top-h));
+    height: 100svh; height: 100dvh; max-height: none; scroll-margin-top: calc(-1 * var(--top-h));
     border: 0; border-radius: 0;
   }
   .stage { display: contents; }
@@ -707,15 +734,12 @@ button:disabled { opacity: .45; cursor: default; }
      and the header is away (the corner's key is the way out) */
   html.locked, html.view-full, html:is(.locked, .view-full) body { overflow: hidden; overscroll-behavior: none; }
   html:is(.locked, .view-full) .top { transform: translateY(-100%); }
+  /* (no header, so nothing to keep clear of: with its room kept, the keyboard or a screen reader on a key at the top of
+     the view scrolled the page up under it, out of the configurator and back into the film) */
+  html:is(.locked, .view-full) { scroll-padding-top: 0; }
   html:is(.locked, .view-full) .viewer :is(.tabs, .legend, .vx-corner) { translate: none; }
   html:is(.locked, .view-full) #view canvas { touch-action: none !important; }
   html.locked .panel { overscroll-behavior-y: contain; }
-  /* the steps scrolled on (main.js): a lower 3D view, more room for them */
-  html.view-low:not(.view-full) .viewer { height: max(170px, 26svh); min-height: 170px; }
-  /* (a glimpse of the build: its keys away until it is back to its height - a touch on it) */
-  .viewer .tabs { transition: translate .25s ease, opacity .2s ease; }
-  .viewer .floatbar { transition: opacity .2s ease; }
-  html.view-low:not(.view-full) .viewer :is(.tabs, .floatbar) { opacity: 0; pointer-events: none; }
   /* the 3D view on the whole screen */
   html.view-full .viewer { position: fixed; inset: 0; z-index: 40; height: 100vh; height: 100dvh; max-height: none; min-height: 0; border: 0; }
   .panel {
@@ -725,11 +749,17 @@ button:disabled { opacity: .45; cursor: default; }
     padding: var(--s-4) max(var(--gutter-r), calc((100% - 680px) / 2)) calc(var(--s-6) + env(safe-area-inset-bottom, 0px)) max(var(--gutter-l), calc((100% - 680px) / 2));
   }
   /* the kit button sits on the very foot of the screen, its button clear of the home indicator */
-  .kit-bar { bottom: calc(-1 * (var(--s-6) + env(safe-area-inset-bottom, 0px))); padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px)); }
+  .kit-bar { bottom: calc(-1 * (var(--s-6) + env(safe-area-inset-bottom, 0px))); padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+    /* (last in the steps, under the downloads - main.js: the one button for the kit, there all the way down) */
+    margin-bottom: calc(-1 * (var(--s-6) + env(safe-area-inset-bottom, 0px))); }
+  .panel #kit { display: none; }
   /* moved inside the steps by main.js on narrow screens */
   .panel .results { padding: var(--s-5) 0 0; margin-top: var(--s-4); border-top: 1px solid var(--rule); }
-  .panel .more-link { display: block; margin-top: var(--s-4); color: var(--ink-3); font-size: 13px; }
+  /* (the way on to the builds under it: a button, the page being held here) */
+  .panel .more-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: var(--s-2); padding: 10px 12px; border: 1px solid var(--edge);
+    color: var(--ink); font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; }
   .downloads .primary { flex: 1 1 100%; }
+  .downloads .pill { flex: 1 1 auto; min-width: 0; white-space: normal; text-align: center; }
   .prebuilt { margin-left: 0; }
 }
 /* narrow and wide (zoomed in, phone on its side): steps and view side by side, a narrower steps column */
@@ -781,8 +811,9 @@ button:disabled { opacity: .45; cursor: default; }
   .floatbar { gap: 4px; left: 8px; right: 8px; bottom: 8px; flex-wrap: nowrap; }
   .floatbar .status.ok { display: none; }
   .floatbar .status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* the steps get the room: a lower 3D view, the kit's bar only its button */
-  .viewer { height: min(38vh, 400px); height: min(38svh, 400px); }
+  /* the steps get the room: a lower 3D view, one height all the way (it shrank as the steps scrolled, and the page
+     moved under the thumb), the kit's bar only its button */
+  .viewer { height: min(33vh, 360px); height: min(33svh, 360px); }
   .kit-bar small { display: none; }
   .floatbar .pill { padding: 5px 8px; font-size: 12px; }
   .status { font-size: 12px; padding: 6px 8px; }
@@ -813,21 +844,31 @@ button:disabled { opacity: .45; cursor: default; }
   /* (the header keeps its 57 px, --top-h, with the taller keys) */
   .top { padding-block: calc(6px + env(safe-area-inset-top, 0px)) 6px; }
   input.num, input.text, .port-name { min-height: 44px; }
+  :is(.slider, .split) input[type=range] { height: 44px; }
+  /* the bar over the 3D view: its keys one height, beside the 44 px ones with words */
+  .viewer .floatbar .vx-btn { width: 44px; height: 44px; }
+  .viewer .floatbar .vx-range { height: 44px; }
   .toggle, .check, .step.fold > summary { min-height: 44px; }
   .glossary summary, .log summary, .tray-ports > summary { padding-block: 12px; }
   /* links in a line of text and the name in the header: a taller target, the line itself unchanged */
   .brand { padding-block: 12px; margin-block: -12px; }
-  .foot a, .section-lead a, .more-link, .nav-link { padding-block: 12px; }
+  .foot a, .section-lead a, .nav-link { padding-block: 12px; }
   .foot-links { gap: 0 var(--s-4); }
 }
 /* a phone's keys over the 3D view: smaller to see - the build has the room - and as easy to hit, their target running on
    past them (not into each other's) */
-@media (pointer: coarse) and (max-width: 600px) {
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .viewer .floatbar .vx-btn { width: 32px; height: 32px; }
   .viewer :is(.tab, .pill) { min-height: 32px; position: relative; }
   .viewer .vx-corner .icon-btn { width: 32px; height: 32px; position: relative; }
   .viewer .floatbar .icon-btn { position: relative; }
   .viewer :is(.tab, .pill, .floatbar .icon-btn, .vx-corner .icon-btn)::after { content: ''; position: absolute; inset: -6px -2px; }
   .viewer .tabs { right: 90px; }
+  /* (the list of the pieces on a line of its own, all of its choice to be read: beside the two keys it was cut) */
+  .viewer .tabs { flex-wrap: wrap; }
+  .viewer .tab-sub { flex: 1 1 100%; }
+  .viewer .tab-sub .select { width: 100%; max-width: none; min-height: 40px; }
+  .viewer:has(.tab-sub) .vx-title { display: none; }
   /* (and the steps' undo and redo: the title's line no taller than its text) */
   .panel-head .mini { width: 34px; height: 34px; position: relative; }
   .panel-head .mini::after { content: ''; position: absolute; inset: -5px -2px; }

@@ -35,8 +35,8 @@
 .vx-range:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
 .vx-range:hover { border-color: var(--ink-3); }
 
-/* phones: the key alone (it takes the whole build apart and back), so the bar stays one row */
-@media (max-width: 600px) {
+/* phones, upright or on their side: the key alone (it takes the whole build apart and back), so the bar stays one row */
+@media (max-width: 600px), (max-height: 500px) and (min-aspect-ratio: 4/3) {
   .vx-tools { gap: 4px; }
   .floatbar .vx-btn { width: 30px; height: 30px; }
   .vx-range { display: none; }
@@ -80,12 +80,14 @@
 
 @media (max-width: 600px) {
   .vx-dims { font-size: 11px; }
-  /* a phone: only the bays and units, one line under the tabs (the sizes are on the drawing) */
-  .vx-title { top: 50px; right: 8px; font-size: 11px; }
+  /* a phone: only the bays and units, one line under the tabs at the left (the sizes are on the drawing, the one over it
+     reaches the right) - and none where there is no room beside that size */
+  .vx-title { top: 50px; right: auto; left: 8px; font-size: 11px; }
   .vx-title > div { padding: 3px 7px; }
   .vx-title > .vx-title-head, .vx-title > div:last-child:not(:nth-child(2)) { display: none; }
   .vx-title > div + div { border-top: 0; }
 }
+@media (max-width: 379px) { .vx-title { display: none; } }
 
 /* a wheel over the view scrolls the page: for a moment, how it zooms (viewer.js wheelHint) */
 .wheel-hint {

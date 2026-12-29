@@ -6,7 +6,7 @@ import './style.css';
 import { t, lang, applyI18n } from './i18n.js';
 import { initTooltips } from './tooltip.js';
 import { ICONS } from './icons.js';
-import { BASE, $, NARROW, svgEl, CALM } from './state.js';
+import { BASE, $, NARROW, svgEl, CALM, bringIn } from './state.js';
 import { viewer } from './engine.js';
 import { startFilm } from './film.js';
 import { soundOn, setSound, sfx, breeze } from './sound.js';
@@ -65,6 +65,8 @@ function chrome() {
 
 // the page's keys and its scrolling: nothing of the model (the configurator's own keys: configurator.js)
 function wire() {
+  // (a press too: a build picked among the builds goes to the configurator, and was brought back to them)
+  const GO_STOP = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'b2r:build'];
   let goT = [], goStop = () => {};
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -73,6 +75,7 @@ function wire() {
     e.preventDefault();
     const el = document.getElementById(id);
     const go = () => {
+      document.documentElement.classList.remove('locked');  // (a phone's configurator lets the page go)
       dispatchEvent(new Event('b2r:goto'));                // (the film lets this scroll through: film.js)
       el.scrollIntoView({ behavior: CALM.matches ? 'auto' : 'smooth' });
     };
@@ -81,9 +84,9 @@ function wire() {
     // under the configurator, the film's stretch goes): the scroll would end short of it. Looked at again a few times
     // after, and taken on to it - unless the visitor has scrolled meanwhile.
     for (const t of goT) clearTimeout(t);
-    removeEventListener('wheel', goStop); removeEventListener('touchstart', goStop); removeEventListener('keydown', goStop);
+    for (const ev of GO_STOP) removeEventListener(ev, goStop);
     goStop = () => { for (const t of goT) clearTimeout(t); goT = []; };
-    for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, goStop, { passive: true, once: true });
+    for (const ev of GO_STOP) addEventListener(ev, goStop, { passive: true, once: true });
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     goT = [1100, 2200, 3400].map((ms) => setTimeout(() => {
       const off = el.getBoundingClientRect().top - pad;
@@ -116,10 +119,14 @@ function wire() {
     const off = k.getAttribute('aria-pressed') === 'true' || k.getAttribute('aria-checked') === 'true' || k.matches('.on, .active') || (k.type === 'checkbox' && !k.checked);
     sfx.tap(!off);
   }, true);
-  $('#warnBadge').onclick = () => { const c = $('#warningsCard'); c.scrollIntoView({ block: 'center' }); focusOn(c); };
-  // narrow screens: the downloads go at the end of the steps, which scroll on their own under the 3D view
+  $('#warnBadge').onclick = () => { const c = $('#warningsCard'); bringIn(c, 'center'); focusOn(c); };
+  // narrow screens: the downloads go at the end of the steps, which scroll on their own under the 3D view, and the
+  // kit's bar after them: one button for the kit, at the foot of the screen all the way down
   const narrow = matchMedia(NARROW);
-  const placeResults = () => (narrow.matches ? $('.panel').append($('.results')) : $('.workbench').after($('.results')));
+  const placeResults = () => {
+    if (narrow.matches) $('.panel').append($('.results'), $('.kit-bar'));
+    else { $('.workbench').after($('.results')); $('#steps').after($('.kit-bar')); }
+  };
   narrow.addEventListener('change', placeResults);
   placeResults();
   // narrow screens: the header hides while scrolling down and comes back scrolling up (a scroll reads scrollY and
@@ -148,17 +155,7 @@ function wire() {
     if (y < 8 || y < panelY - 6) root.remove('head-off');
     else if (y > panelY + 6) root.add('head-off');
     if (Math.abs(y - panelY) > 6 || y < 8) panelY = y;
-    // the steps scrolled on: the 3D view gives them some of its height (back at their top, or at a touch on it)
-    if (y > 100) low(true);
-    else if (y < 8) low(false);
   }, { passive: true });
-  const low = (on) => {
-    const root = document.documentElement.classList;
-    if (root.contains('view-low') === on) return;
-    root.toggle('view-low', on);
-    requestAnimationFrame(() => requestAnimationFrame(() => viewer?.fit()));     // (the build framed for its new shape)
-  };
-  $('#view')?.addEventListener('click', () => low(false));
   narrow.addEventListener('change', head);
   // the air of the scroll, all down the page and the steps: as fast as they move, softer than the film's at its end
   // (sound.js); a jump of the page's place (a link, the film's own) is no scroll
@@ -179,14 +176,26 @@ function wire() {
   // steps scroll inside it, a finger on the 3D view turns the build). Out of it by its key at the corner of the view -
   // or a link of the page, which takes the page elsewhere. (A scroll reads nothing while it is not held.)
   const wb = $('.workbench'), doc = document.documentElement.classList;
-  let holdT = 0;
+  let holdT = 0, lockH = 0;
+  const typing = () => !!document.activeElement?.matches('input:not([type=checkbox], [type=radio], [type=range], [type=color]), textarea');
   // (square: the page at rest on the configurator - its top at the screen's top, or under the header)
   const padTop = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   let square = false, turning = 0;
   const hold = () => {
     clearTimeout(holdT);
+    if (doc.contains('view-full')) return;                  // (the 3D view is over the page: its place is of no matter)
     const keep = performance.now() < turning;               // (being put back after a turn: see below)
     if (doc.contains('locked')) {
+      // (the screen another height: the page's place is another too, and the film puts it back - looked at again then)
+      if (innerHeight !== lockH) { lockH = innerHeight; holdT = setTimeout(hold, 250); return; }
+      // Moved a little, and not by the visitor (the page is held): a screen reader, the keyboard's focus, a phone's
+      // keyboard coming up. Its target is in the configurator still, so the page is put back square on it - once the
+      // field is left, if it is one being typed in (the phone keeps it clear of its keyboard)
+      const off = wb.getBoundingClientRect().top;
+      if (narrow.matches && !keep && Math.abs(off) > 8 && Math.abs(off) < innerHeight / 2) {
+        if (!typing()) { dispatchEvent(new Event('b2r:jump')); scrollBy({ top: off + 1, behavior: 'instant' }); }
+        return;
+      }
       // (turned on its side, being put back: not held meanwhile, but still on it - see below)
       if (!narrow.matches || Math.abs(wb.getBoundingClientRect().top) > 8) { doc.remove('locked'); if (!keep) square = false; }
       return;
@@ -195,10 +204,11 @@ function wire() {
     holdT = setTimeout(() => {
       const top = wb.getBoundingClientRect().top;
       if (!keep) square = Math.abs(top) <= 8 || Math.abs(top - padTop()) <= 8;
-      if (narrow.matches && Math.abs(top) <= 8 && !$('#film:not(.plain):not(.merged)')) doc.add('locked');
+      if (narrow.matches && Math.abs(top) <= 8 && !$('#film:not(.plain):not(.merged)')) { lockH = innerHeight; doc.add('locked'); }
     }, 250);
   };
   addEventListener('scroll', hold, { passive: true, capture: true });
+  $('.panel')?.addEventListener('focusout', () => setTimeout(() => { if (!typing()) hold(); }, 150));
   narrow.addEventListener('change', hold);
   // A phone turned on its side and back: the page above the configurator is laid out anew, so the same scrollY is
   // another place - under it, among the builds. On it before, on it after: put back square on it once the new sizes
@@ -226,6 +236,7 @@ function wire() {
   const setFull = (on) => {
     if (doc.contains('view-full') === on) return;
     doc.toggle('view-full', on);
+    dispatchEvent(new Event('b2r:full'));                    // (film.js: the page under it back in its place)
     fullKey.replaceChildren(svgEl(on ? ICONS.fullOff : ICONS.full));
     const k = on ? 'view_full_off' : 'view_full';
     fullKey.dataset.i18nTip = fullKey.dataset.i18nAria = k;

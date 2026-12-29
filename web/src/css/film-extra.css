@@ -15,6 +15,11 @@
    scroll, not the whole way it was built; none if the build is the visitor's own) */
 .film.coda.built.bare { --asm: 0px; }
 .film-coda, .film-assemble { position: absolute; left: 0; right: 0; pointer-events: none; visibility: hidden; }
+/* a phone's fling down the film ends at the configurator, by the browser itself (film.js sets its place, and the class
+   while a finger's scroll begun above it lasts) */
+.film-stop { position: absolute; left: 0; width: 1px; height: 1px; visibility: hidden; pointer-events: none;
+  scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: calc(-1 * var(--top-h)); }
+html.snap-end:not(.locked) { scroll-snap-type: y proximity; }
 .film-coda { bottom: var(--asm, 0px); height: 70vh; height: 70svh; }
 .film-assemble { bottom: 0; height: var(--asm, 0px); }
 .film.plain .film-coda, .film.plain .film-assemble, .film-frame, .film-window, .film-3d { display: none; }

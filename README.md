@@ -1,13 +1,13 @@
-# Bay2Rack — old PC case → 6" homelab rack
+# Bay2Rack: a 6" rack in an old PC case
 
 *[Leer en español](README.es.md)* · [![Model tests](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml/badge.svg)](https://github.com/abarriuso/bay2rack/actions/workflows/models.yml)
 
 **[→ Open the web generator](https://bay2rack.pages.dev/)** · [Ready-made STLs](stl/README.md) · [Build guide](docs/BUILD.md) · [Compatible cases](docs/CASES.md) · [Releases](https://github.com/abarriuso/bay2rack/releases/latest) · [Changelog](CHANGELOG.md)
 
-Towers used to come with 5.25" bays for CD drives. New cases don't, but ATX hasn't changed: that old case still
-takes a modern motherboard. **Bay2Rack** is a parametric OpenSCAD adapter that screws into those bays and turns them
-into a **6" mini rack**, so an old tower becomes the heart of a cheap homelab: a router with VLANs, switches,
-KVM over IP, Raspberry Pi blades and a patch panel, right in the front of the case.
+Towers used to come with 5.25" bays for CD drives. New cases don't have them, but a modern motherboard still fits in
+an old ATX tower. **Bay2Rack** is a parametric OpenSCAD adapter that screws into those bays and turns them into a
+**6" mini rack** in the front of the case, with room for switches, KVM over IP, Raspberry Pi blades and a patch panel.
+The PC inside can be a router with VLANs, a NAS or whatever you want.
 
 ![A beige 90s tower with a 6" rack in its 5.25" bays: the rack comes apart, the case opens, and it all goes back together](docs/video/bay2rack.webp)
 
@@ -16,15 +16,15 @@ KVM over IP, Raspberry Pi blades and a patch panel, right in the front of the ca
 > what goes in every rack unit and every patch panel port, see it mounted in a real PC case (or a 90s sleeper), and
 > download a **kit (.zip)** with every STL, the bill of materials and the print settings. It all runs in your browser.
 >
-> **Just want to print?** Pre-built variants are in [`stl/`](stl/README.md), with the screws and inserts they need.
+> **Ready-made STLs:** the pre-built variants are in [`stl/`](stl/README.md), with the screws and inserts they need.
 > Print the [test pieces](stl/README.md#tests) first and [tune the print fits](#printing).
 >
-> **Building one?** The [build guide](docs/BUILD.md) covers what to buy, the print order, the inserts, the
-> assembly and the cables and power.
+> **Assembly:** the [build guide](docs/BUILD.md) covers what to buy, the print order, the inserts, the cables and the
+> power.
 
 [![The web generator: the questions on the left and, on the right, the rack mounted in a beige tower with the cables of each VLAN](docs/img/configurator.jpg)](https://bay2rack.pages.dev/)
 
-> **Work in progress.** Found a defect, a part that doesn't fit your case or a print problem? [Open an issue](https://github.com/abarriuso/bay2rack/issues)
+> **Work in progress.** If you find a defect, a part that doesn't fit your case or a print problem, [open an issue](https://github.com/abarriuso/bay2rack/issues)
 > with photos and your case model. Measurements of other cases and rack gear, new modules and fixes are welcome as
 > pull requests. Cases reported so far: [compatibility list](docs/CASES.md) · changes: [CHANGELOG](CHANGELOG.md).
 

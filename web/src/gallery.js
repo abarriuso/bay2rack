@@ -3,7 +3,7 @@ import { EXAMPLES } from './examples.js';
 import { t } from './i18n.js';
 import { BASE, GALLERY, USES, $, h, S, CALM } from './state.js';
 import { calc, usedMods } from './model.js';
-import { applyExample } from './steps.js';
+import { applyExample, toBuild } from './steps.js';
 
 // ---------------------------------------------------------------- gallery
 // one line of facts for a build: bays, rack units and what fills the strip
@@ -77,7 +77,7 @@ export function renderGallery() {
         h('p', { textContent: USES[k] ? t('use_' + USES[k]) : t('ex_' + k + '_tip') }),
         USES[k] ? h('p', { className: 'needs', textContent: t(`use_${USES[k]}_needs`) }) : null,
         h('button', { type: 'button', className: 'load', 'aria-label': `${t('gallery_load')}: ${t('ex_' + k)}`,
-          onclick: () => { applyExample(k); $('#build').scrollIntoView(); } },
+          onclick: () => { applyExample(k); toBuild(); } },
           t('gallery_load'), h('span', { 'aria-hidden': 'true', textContent: '→' }))));
   }));
 }

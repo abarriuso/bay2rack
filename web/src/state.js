@@ -115,6 +115,15 @@ export async function sliced(steps, budget = 6) {
   }
 }
 export const NARROW = '(max-width: 900px) and (max-aspect-ratio: 5/4)';
+// Something of the configurator brought into view. On a narrow screen it is the steps that scroll, not the page: a
+// scrollIntoView moves both, and the page, held on the configurator, went off into the film above it.
+export function bringIn(el, block = 'start') {
+  const box = matchMedia(NARROW).matches && el.closest('.panel');
+  if (!box) { el.scrollIntoView({ block, behavior: CALM.matches ? 'auto' : 'smooth' }); return; }
+  const e = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const free = block === 'center' ? Math.max(12, (b.height - e.height) / 2) : 12;
+  box.scrollTo({ top: box.scrollTop + e.top - b.top - free, behavior: CALM.matches ? 'auto' : 'smooth' });
+}
 export const h = (tag, { dataset, ...props } = {}, ...kids) => {
   // aria-* (and role) are attributes, not properties (everywhere)
   const aria = Object.entries(props).filter(([k]) => k.startsWith('aria-') || k === 'role');
