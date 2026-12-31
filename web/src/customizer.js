@@ -64,11 +64,19 @@ export function clampValue(p, v) {
   if (p.options && !p.options.some((o) => String(o.value) === String(v) || String(o.value) === String(v).split(':')[0])) return p.value;
   if (p.type === 'vector' && (!Array.isArray(v) || v.length !== p.value.length || v.some((x) => !Number.isFinite(Number(x))))) return p.value;
   if (p.type === 'number' && !Number.isFinite(Number(v))) return p.value;
+  // (the model's own value is always good, even one between two steps: ksm_ramp_d = 4.87, step 0.05)
+  if (p.type === 'number' ? Number(v) === p.value : p.type === 'vector' && same(v.map(Number), p.value)) return p.value;
   const one = (x) => {
     let y = Number.isFinite(x) ? x : (p.min ?? 0);
     if (p.min != null) y = Math.max(p.min, y);
     if (p.max != null) y = Math.min(p.max, y);
-    if (p.step) y = Math.round((y - (p.min ?? 0)) / p.step) * p.step + (p.min ?? 0);
+    if (p.step) {
+      const from = p.min ?? 0;
+      let n = Math.round((y - from) / p.step);
+      // (a range that is not a whole number of steps: the last step inside it, as the browser's slider)
+      if (p.max != null) n = Math.min(n, Math.floor((p.max - from) / p.step + 1e-9));
+      y = from + n * p.step;
+    }
     return Number(y.toFixed(4));
   };
   if (p.type === 'vector') return v.map((x) => one(Number(x)));
