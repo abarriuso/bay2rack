@@ -1,10 +1,13 @@
 // The editor in a browser, with real OpenSCAD renders: its views, the share dialog, short links, undo and the kit.
 // Each one guards something that broke once.
 import { test, expect } from '@playwright/test';
-import { rendered, watchErrors } from './shared.js';
+import { rendered, watchErrors, toEditor } from './shared.js';
 
 const seg = (page, name) => page.locator('#steps .seg-btn', { hasText: name });
-const byPiece = (page) => page.getByRole('button', { name: 'By piece' }).click();
+const byPiece = async (page) => {
+  await toEditor(page);
+  await page.getByRole('button', { name: 'By piece' }).click();
+};
 const tab = (page, key) => page.locator(`#tab-${key}`).click();
 
 // the blueprint and the explode: on, off, and nothing breaks
@@ -121,6 +124,7 @@ test('a short link opens the same build', async ({ page, context }) => {
   await page.goto('/#bays=5&rack_modules=uswflex,ms105g,ux,patch&ks_names=WAN,LAN,NAS&label_text=MY%20LAB');
   await rendered(page);
   await page.locator('#share').click();
+  await expect(page.locator('dialog.sf-share')).toBeVisible();   // (it opens once the link is copied)
   const url = await page.evaluate(() => navigator.clipboard.readText());
   const other = await context.newPage();
   await other.goto(url);
