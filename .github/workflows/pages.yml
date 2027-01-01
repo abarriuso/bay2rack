@@ -35,6 +35,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       - run: pnpm build
         env:
           SITE_ROOT: /${{ github.event.repository.name }}/   # (the 404 page's links: the mirror is one folder down)
